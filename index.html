@@ -877,24 +877,33 @@ function renderTrend(){
       '<span style="margin-left:auto">군것질 비중 ' + snackShare + '%</span></div>';
 }
 
-function renderQuick(){
-  const recent = [];
+function uniqueRecent(limit, excludeNames){
+  const out = [];
   const seen = new Set();
+  const ex = excludeNames || new Set();
   S.records.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).forEach(r=>{
+    if (out.length >= limit) return;
     const key = String(r.food_name).trim();
-    if (!key || seen.has(key)) return;
-    seen.add(key); recent.push(r);
-    if (recent.length >= 6) return;
+    if (!key || seen.has(key) || ex.has(key)) return;
+    seen.add(key); out.push(r);
   });
-  const freqMap = new Map();
+  return out;
+}
+function freqList(minCnt, limit){
+  const map = new Map();
   S.records.forEach(r=>{
     const key = String(r.food_name).trim();
     if (!key) return;
-    const cur = freqMap.get(key) || { name:key, cnt:0, kcal:0, cat:r.category };
+    const cur = map.get(key) || { name:key, cnt:0, kcal:0, cat:r.category };
     cur.cnt++; cur.kcal = n(r.kcal); cur.cat = r.category;
-    freqMap.set(key, cur);
+    map.set(key, cur);
   });
-  const freq = [...freqMap.values()].filter(x=>x.cnt >= 2).sort((a,b)=>b.cnt - a.cnt).slice(0,5);
+  return [...map.values()].filter(x=>x.cnt >= (minCnt || 2)).sort((a,b)=>b.cnt - a.cnt).slice(0, limit || 5);
+}
+
+function renderQuick(){
+  const freq = freqList(2, 5);
+  const recent = uniqueRecent(6, new Set(freq.map(f=>f.name)));
 
   const chip = (r, sub) =>
     '<button class="qchip" data-id="' + esc(r.id || '') + '" data-name="' + esc(r.food_name) + '" data-kcal="' + n(r.kcal) +
@@ -979,14 +988,7 @@ function confirmBox(title, body, okText, onOk, danger){
 
 /* ---------------------------------------------------------------- 기록 추가 */
 function openAdd(){
-  const recent = [];
-  const seen = new Set();
-  S.records.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).forEach(r=>{
-    const k = String(r.food_name).trim();
-    if (!k || seen.has(k)) return;
-    seen.add(k); recent.push(r);
-  });
-  const recentChips = recent.slice(0,4).map(r=>
+  const recentChips = uniqueRecent(4, new Set(freqList(2,5).map(f=>f.name))).map(r=>
     '<button class="qchip" data-name="' + esc(r.food_name) + '" data-kcal="' + n(r.kcal) + '" data-cat="' + esc(r.category) + '"' +
       ' data-carbs="' + n(r.carbs_g) + '" data-protein="' + n(r.protein_g) + '" data-fat="' + n(r.fat_g) + '" data-sugar="' + n(r.sugar_g) + '">' +
       '<span class="em">' + (CAT_EMOJI[normCat(r.category)] || '🍽️') + '</span><span>' + esc(r.food_name) + '</span>' +
