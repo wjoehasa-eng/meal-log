@@ -136,7 +136,7 @@
   .bars.d7{height:124px}
   .bars.d30{height:106px}
   .goalline{position:absolute;left:0;right:0;border-top:1.5px dashed #D5DAE0;z-index:1}
-  .goalline span{position:absolute;right:0;top:-15px;font-size:10px;font-weight:700;color:var(--sub2);background:#fff;padding-left:4px}
+  .goalline span{position:absolute;left:0;top:-15px;font-size:10px;font-weight:700;color:var(--sub2);background:#fff;padding-right:5px}
   .bcol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;z-index:2}
   .bval{position:absolute;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px;background:#fff;border-radius:3px}
   .bval.zero{display:none}
@@ -211,6 +211,7 @@
     transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.7,.25,1);display:flex;flex-direction:column;
     box-shadow:0 -8px 40px rgba(23,31,40,.18)}
   .sheet.on{transform:translateY(0)}
+  .sheet[hidden]{display:none}
   @media(min-width:720px){.sheet{left:50%;right:auto;width:580px;transform:translate(-50%,102%)}
     .sheet.on{transform:translate(-50%,0)}}
   .sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 10px}
@@ -972,12 +973,16 @@ function renderTimeline(){
 function openSheet(html){
   const sh = $('#sheet');
   sh.innerHTML = html;
+  sh.hidden = false;
   sh.classList.add('on'); $('#dim').classList.add('on');
   const body = sh.querySelector('.sheet-body'); if (body) body.scrollTop = 0;
 }
 function closeSheet(){
   $('#sheet').classList.remove('on'); $('#dim').classList.remove('on');
-  setTimeout(()=>{ if(!$('#sheet').classList.contains('on')) $('#sheet').innerHTML = ''; }, 280);
+  setTimeout(()=>{
+    const sh = $('#sheet');
+    if (!sh.classList.contains('on')){ sh.innerHTML = ''; sh.hidden = true; }
+  }, 280);
 }
 function confirmBox(title, body, okText, onOk, danger){
   openSheet('<div class="sheet-head"><h2>' + esc(title) + '</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
@@ -1131,7 +1136,7 @@ function openRecordForm(rec){
     toast(isEdit ? '수정했어요.' : '기록했어요.');
   };
   if (isEdit) $('#fDel').onclick = () => {
-    confirmBox('기록을 지울까요?', '<b>' + esc(r.food_name) + '</b><br>이 기록을 지우면 시트에서도 함께 사라져요.', '지우기', ()=>{
+    confirmBox('기록을 지울까요?', '<b>' + esc(r.food_name) + '</b><br><br>이 기록을 지우면 시트에서도 함께 사라져요.', '지우기', ()=>{
       removeRecord(r.id); render(); toast('지웠어요.');
     }, true);
   };
