@@ -67,6 +67,8 @@
   /* ---------- 원형 게이지 ---------- */
   .hero{padding:18px 20px 20px}
   .hero-label{font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+  .hero-main{display:flex;flex-direction:column;align-items:center;width:100%}
+  .hero-right{width:100%}
   .gauge{position:relative;width:210px;max-width:64vw;margin:6px auto 0}
   .gauge svg{display:block;width:100%;height:auto;overflow:visible}
   .g-track{fill:none;stroke:#EFF2F6;stroke-width:17}
@@ -302,12 +304,14 @@
     .datebar,.hero,.insight,.trend,.timeline,.connect-note{grid-column:1/-1}
     .top{padding-left:max(20px,calc(50vw - 480px));padding-right:max(20px,calc(50vw - 480px))}
     .card{padding:24px}
-    .hero{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:center}
-    .hero-label{grid-column:1/-1;text-align:left}
-    .hero .gauge{margin:0}
-    .hero .stats{grid-column:2;margin-top:0;padding-top:0;border-top:0;align-self:center}
-    .hero-pills{grid-column:2;justify-content:flex-start;margin-top:10px}
-    .hero-note{grid-column:1/-1}
+    .hero{display:block}
+    .hero-label{text-align:left}
+    .hero-main{flex-direction:row;align-items:center;gap:30px;margin-top:6px}
+    .hero-main .gauge{flex:0 0 auto;margin:0;width:200px}
+    .hero-right{flex:1;min-width:0}
+    .hero-pills{justify-content:flex-start;margin-top:0}
+    .stats{margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}
+    .hero-note{margin-top:16px}
     .insight .ins-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
     .insight .ins{border-top:1px solid var(--line2)}
   }
@@ -700,14 +704,17 @@ function renderHero(){
 
   $('#hero').innerHTML =
     '<div class="hero-label">' + (isToday ? '오늘 섭취' : relLabel(S.view) + ' 섭취') + '</div>' +
+    '<div class="hero-main">' +
     '<div class="gauge' + (over ? ' over' : '') + '">' +
       '<svg viewBox="0 0 200 200" role="img" aria-label="' + fm(t.kcal) + '킬로칼로리 / 권장 ' + fm(goal) + '킬로칼로리">' +
         '<circle class="g-track" cx="100" cy="100" r="' + GAUGE_R + '"/>' +
-        '<circle class="g-fill" cx="100" cy="100" r="' + GAUGE_R + '" transform="rotate(-90 100 100)" stroke-dasharray="' + dash + '"/>' +
+        '<circle class="g-fill" cx="100" cy="100" r="' + GAUGE_R + '" transform="rotate(-90 100 100)" stroke-dasharray="' + dash + '"' +
+          (pct <= 0 ? ' style="stroke-linecap:butt"' : '') + '/>' +
       '</svg>' +
       '<div class="g-center"><span class="big num">' + fm(t.kcal) + '</span>' +
         '<span class="u">kcal</span><span class="cap">권장 ' + fm(goal) + 'kcal의 ' + Math.round(t.kcal / goal * 100) + '%</span></div>' +
     '</div>' +
+    '<div class="hero-right">' +
     '<div class="hero-pills">' +
       (over
         ? '<span class="pill coral">+' + fm(t.kcal - goal) + 'kcal 초과</span>'
@@ -715,10 +722,11 @@ function renderHero(){
       '<span class="pill ' + (t.snackCnt ? 'coral' : 'grey') + '">군것질 ' + fm(t.snackKcal) + 'kcal · ' + t.snackCnt + '회</span>' +
     '</div>' +
     '<div class="stats">' +
-      '<div class="stat"><span>식사</span><b>' + mealCnt + '회 · ' + fm(t.kcal - t.snackKcal) + '</b></div>' +
+      '<div class="stat"><span>식사</span><b>' + mealCnt + '회</b></div>' +
       '<div class="stat"><span>탄수화물</span><b>' + fm(t.carbs) + 'g</b></div>' +
       '<div class="stat"><span>단백질</span><b>' + fm(t.protein) + 'g</b></div>' +
     '</div>' +
+    '</div></div>' +
     (over
       ? '<div class="hero-note over">권장량을 넘었어요. 다음 끼니는 가볍게 가면 균형이 맞아요.</div>'
       : (t.kcal === 0
@@ -788,6 +796,10 @@ function renderInsight(){
   const list = [];
   if (!recorded.length){
     list.push({ em:'🌱', cls:'', t:'아직 최근 7일 기록이 없어요', p:'사진 한 장이면 3초 만에 기록이 쌓입니다.' });
+  } else if (recorded.length < 3){
+    list.push({ em:'📝', cls:'', t:'기록 ' + recorded.length + '일째', p:'3일만 더 쌓이면 평균·군것질 비중이 정확해져요.' });
+    list.push({ em:'🍪', cls: totalK && totalS / totalK > 0.15 ? 'warn' : 'pos', t:'군것질 ' + fm(totalS) + 'kcal',
+      p:'기록한 날 하루 섭취의 ' + snackShare + '%예요.' });
   } else {
     const diff = avgK - goal;
     list.push({
@@ -818,7 +830,7 @@ function renderInsight(){
   $('#insight').innerHTML =
     '<div class="card-h"><h2>최근 7일 인사이트</h2><span class="hint">' + (recorded.length ? '기록한 날 기준' : '') + '</span></div>' +
     '<div class="ins-list">' + list.slice(0,4).map(x=>
-      '<div class="ins ' + x.cls + '"><span class="em">' + x.em + '</span>' +
+      '<div class="' + ('ins ' + x.cls).trim() + '"><span class="em">' + x.em + '</span>' +
         '<span class="tx"><b>' + esc(x.t) + '</b><p>' + esc(x.p) + '</p></span></div>').join('') + '</div>';
 }
 
