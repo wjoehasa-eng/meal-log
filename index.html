@@ -14,17 +14,16 @@
 <style>
   :root{
     --bg:#F2F4F6; --card:#FFFFFF; --ink:#191F28; --ink2:#4E5968; --sub:#8B95A1; --sub2:#B0B8C1;
-    --line:#E8EBEE; --line2:#F2F4F6;
+    --line:#E8EBEE; --line2:#F2F4F6; --fill:#F7F8FA;
     --blue:#3182F6; --blue-bg:#E8F0FE; --red:#F04452; --red-bg:#FDECEE;
     --green:#00B887; --green-bg:#E6F8F3; --amber:#FFB020; --amber-bg:#FFF6E5; --purple:#7C5CFC; --coral:#FF6B6B;
-    --r:20px; --r2:14px;
-    --sh:0 1px 2px rgba(23,31,40,.03), 0 6px 20px rgba(23,31,40,.045);
-    --fs-num:clamp(34px,10vw,44px);
+    --r:22px; --r2:14px;
+    --sh:0 1px 2px rgba(23,31,40,.03), 0 8px 24px rgba(23,31,40,.05);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased; letter-spacing:-.01em}
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; letter-spacing:-.01em}
   body{overflow-x:hidden}
   button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
   input,select,textarea{font:inherit;color:inherit}
@@ -32,8 +31,8 @@
   .num{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 
   /* ---------- 레이아웃 ---------- */
-  .app{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .top{position:sticky;top:0;z-index:20;background:rgba(242,244,246,.86);backdrop-filter:saturate(180%) blur(12px);
+  .app{min-height:100vh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .top{position:sticky;top:0;z-index:20;background:rgba(242,244,246,.88);backdrop-filter:saturate(180%) blur(12px);
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:calc(10px + env(safe-area-inset-top)) 20px 10px}
   .top h1{font-size:19px;font-weight:800;line-height:1.2}
@@ -49,7 +48,7 @@
   .icon-btn{width:34px;height:34px;border-radius:12px;background:#fff;border:1px solid var(--line);
     display:grid;place-items:center;font-size:16px;color:var(--ink2)}
 
-  main{padding:0 16px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  main{padding:0 16px;max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 
   .datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 0}
   .datebar .dl{display:flex;align-items:center;gap:4px}
@@ -65,59 +64,103 @@
   .card-h h2{font-size:14.5px;font-weight:800;color:var(--ink)}
   .card-h .hint{font-size:12px;color:var(--sub);font-weight:600}
 
-  /* ---------- 오늘 열량 ---------- */
-  .hero{padding:22px 20px 20px}
-  .hero-label{font-size:13px;font-weight:700;color:var(--sub)}
-  .hero-num{display:flex;align-items:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
-  .hero-num b{font-size:var(--fs-num);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-  .hero-num .unit{font-size:16px;font-weight:800;color:var(--ink);padding-bottom:5px}
-  .hero-num .goal{font-size:13px;font-weight:700;color:var(--sub);padding-bottom:6px;margin-left:auto}
-  .bar{position:relative;height:12px;border-radius:999px;background:var(--line2);overflow:hidden;margin:16px 0 10px}
-  .bar span{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .45s ease}
-  .bar.over span{background:var(--red)}
-  .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--ink2)}
-  .hero-foot .left b{font-weight:800;font-variant-numeric:tabular-nums}
-  .hero-foot .right{color:var(--sub);font-weight:600}
-  .hero-note{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.45}
+  /* ---------- 원형 게이지 ---------- */
+  .hero{padding:18px 20px 20px}
+  .hero-label{font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+  .gauge{position:relative;width:210px;max-width:64vw;margin:6px auto 0}
+  .gauge svg{display:block;width:100%;height:auto;overflow:visible}
+  .g-track{fill:none;stroke:#EFF2F6;stroke-width:17}
+  .g-fill{fill:none;stroke:var(--blue);stroke-width:17;stroke-linecap:round;transition:stroke-dasharray .55s ease, stroke .3s}
+  .gauge.over .g-fill{stroke:var(--red)}
+  .g-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:none}
+  .g-center .big{font-size:clamp(32px,9.5vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+  .g-center .u{font-size:12.5px;font-weight:800;color:var(--sub)}
+  .g-center .cap{font-size:11.5px;font-weight:700;color:var(--sub2);margin-top:5px}
+  .hero-pills{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:800}
+  .pill.blue{background:var(--blue-bg);color:#1B64DA}
+  .pill.coral{background:var(--red-bg);color:#C1323E}
+  .pill.green{background:var(--green-bg);color:#00876B}
+  .pill.grey{background:var(--line2);color:var(--ink2)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}
+  .stat{text-align:center}
+  .stat span{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .stat b{display:block;margin-top:3px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .hero-note{margin-top:14px;padding:11px 13px;border-radius:13px;font-size:12.5px;font-weight:700;line-height:1.45;text-align:center}
   .hero-note.ok{background:var(--green-bg);color:#00876B}
   .hero-note.over{background:var(--red-bg);color:#C1323E}
-  .hero-note[hidden]{display:none}
 
   /* ---------- 군것질 ---------- */
   .snack{position:relative;overflow:hidden}
   .snack .big{display:flex;align-items:flex-end;gap:6px;margin-top:2px}
   .snack .big b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
   .snack .big .u{font-size:13px;font-weight:800;padding-bottom:3px}
+  .snack .tag{display:inline-block;margin-left:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--line2);color:var(--ink2);transform:translateY(-3px)}
   .snack .meta{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--sub)}
-  .snack.warn{background:linear-gradient(180deg,#FFF7F8 0%,#fff 70%)}
+  .snack.warn{background:linear-gradient(180deg,#FFF7F8 0%,#fff 72%)}
   .snack.warn .big b{color:var(--red)}
-  .snack .tag{display:inline-block;margin-left:4px;vertical-align:middle;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--line2);color:var(--ink2);transform:translateY(-3px)}
   .snack.warn .tag{background:var(--red-bg);color:#C1323E}
+  .bar{position:relative;height:10px;border-radius:999px;background:var(--line2);overflow:hidden}
+  .bar span{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .45s ease}
+  .bar.over span{background:var(--red)}
+  .footline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:8px}
+  .footline .right{color:var(--sub);font-weight:600}
 
   /* ---------- 영양소 ---------- */
-  .mac{margin-top:2px}
-  .mac-row{display:grid;grid-template-columns:52px 1fr 96px;align-items:center;gap:10px;padding:8px 0}
+  .mac-row{display:grid;grid-template-columns:54px 1fr 100px;align-items:center;gap:10px;padding:7px 0}
   .mac-row .n{font-size:12.5px;font-weight:800;color:var(--ink2)}
   .mac-row .track{height:8px;border-radius:999px;background:var(--line2);overflow:hidden}
   .mac-row .track i{display:block;height:100%;border-radius:999px;transition:width .45s ease}
   .mac-row .v{text-align:right;font-size:12px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
   .mac-row .v b{color:var(--ink);font-weight:800}
 
-  /* ---------- 차트 ---------- */
-  .chart-wrap{position:relative;padding-top:6px}
-  .bars{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:124px}
+  /* ---------- 인사이트 ---------- */
+  .ins{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line2)}
+  .ins:first-of-type{border-top:0;padding-top:0}
+  .ins:last-of-type{padding-bottom:0}
+  .ins .em{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;background:var(--line2)}
+  .ins .tx{flex:1;min-width:0}
+  .ins .tx b{display:block;font-size:13.5px;font-weight:800;line-height:1.35}
+  .ins .tx p{margin-top:2px;font-size:12px;font-weight:600;color:var(--sub);line-height:1.45}
+  .ins.pos .em{background:var(--green-bg)}
+  .ins.warn .em{background:var(--red-bg)}
+  .ins.warn .tx b{color:#C1323E}
+
+  /* ---------- 추이 ---------- */
+  .tabs{display:flex;gap:4px;background:var(--line2);padding:3px;border-radius:11px}
+  .tabs button{height:28px;padding:0 12px;border-radius:9px;font-size:12px;font-weight:800;color:var(--sub)}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,31,40,.08)}
+  .bars{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:5px}
+  .bars.d7{height:124px}
+  .bars.d30{height:106px}
   .goalline{position:absolute;left:0;right:0;border-top:1.5px dashed #D5DAE0;z-index:1}
-  .goalline span{position:absolute;right:0;top:-16px;font-size:10.5px;font-weight:700;color:var(--sub2);background:#fff;padding-left:4px}
+  .goalline span{position:absolute;right:0;top:-15px;font-size:10px;font-weight:700;color:var(--sub2);background:#fff;padding-left:4px}
   .bcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;z-index:2}
   .bval{height:14px;line-height:14px;margin-bottom:3px;font-size:10.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
   .bval.zero{color:var(--sub2)}
-  .btrack{width:min(30px,72%);height:86px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:8px;overflow:hidden;background:#F7F8FA}
+  .btrack{width:min(30px,80%);display:flex;flex-direction:column;justify-content:flex-end;border-radius:7px;overflow:hidden;background:#F7F8FA}
+  .d7 .btrack{height:86px}
+  .d30 .btrack{height:74px;width:min(12px,86%)}
   .btrack .sn{background:var(--coral)}
   .btrack .me{background:var(--blue)}
   .bday{margin-top:5px;height:15px;line-height:15px;font-size:11px;font-weight:700;color:var(--sub)}
+  .d30 .bday{font-size:9.5px}
   .bcol.today .bday{color:var(--ink);font-weight:800}
+  .bcol.sel .btrack{outline:2px solid rgba(49,130,246,.35);outline-offset:1px}
   .legend{display:flex;gap:14px;margin-top:12px;font-size:11.5px;font-weight:700;color:var(--sub)}
   .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+
+  /* ---------- 빠른 기록 ---------- */
+  .quick-grp{margin-top:2px}
+  .quick-grp+.quick-grp{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
+  .quick-grp .gl{font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:8px}
+  .qchips{display:flex;gap:7px;flex-wrap:wrap}
+  .qchip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:12px;background:var(--fill);border:1px solid var(--line);
+    font-size:13px;font-weight:700;max-width:100%}
+  .qchip:active{background:#EDF0F4}
+  .qchip .k{font-size:11.5px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+  .qchip .em{font-size:14px}
+  .qempty{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.5}
 
   /* ---------- 타임라인 ---------- */
   .cat-sums{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:-2px -2px 12px;scrollbar-width:none}
@@ -127,16 +170,20 @@
   .cat-sum b{font-weight:800;font-variant-numeric:tabular-nums}
   .cat-sum .d{width:7px;height:7px;border-radius:50%}
   .cat-sum.zero{opacity:.45}
-  .rec{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line2);cursor:pointer}
+  .rec{display:flex;gap:11px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line2)}
   .rec:first-of-type{border-top:0}
   .rec:active{background:#FAFBFC}
-  .rec-top{display:flex;align-items:center;gap:8px}
-  .badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;color:#fff}
+  .thumb{flex:0 0 auto;width:46px;height:46px;border-radius:12px;overflow:hidden;background:var(--fill);
+    display:grid;place-items:center;font-size:19px}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .rec-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .rec-top{display:flex;align-items:center;gap:7px;min-width:0}
+  .badge{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;color:#fff}
   .rec-name{flex:1;min-width:0;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rec-kcal{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rec-kcal{flex:0 0 auto;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
   .rec-kcal .u{font-size:11px;font-weight:700;color:var(--sub);margin-left:2px}
-  .rec-sub{display:flex;align-items:center;gap:8px;margin-top:5px;padding-left:2px;font-size:11.5px;font-weight:600;color:var(--sub)}
-  .rec-sub .src{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800}
+  .rec-sub{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--sub);min-width:0}
+  .rec-sub .src{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;flex:0 0 auto}
   .empty{padding:26px 6px 22px;text-align:center}
   .empty .ico{font-size:30px}
   .empty p{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.5}
@@ -150,7 +197,7 @@
   /* ---------- FAB ---------- */
   .fab-wrap{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(242,244,246,0) 0%,rgba(242,244,246,.92) 38%,var(--bg) 100%);pointer-events:none}
-  .fab{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:608px;margin:0 auto;
+  .fab{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:628px;margin:0 auto;
     height:54px;border-radius:16px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;
     box-shadow:0 6px 18px rgba(49,130,246,.28)}
   .fab:active{transform:translateY(1px)}
@@ -158,18 +205,18 @@
   /* ---------- 시트/모달 ---------- */
   .dim{position:fixed;inset:0;background:rgba(25,31,40,.42);opacity:0;pointer-events:none;transition:opacity .22s;z-index:40}
   .dim.on{opacity:1;pointer-events:auto}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:92vh;background:#fff;border-radius:22px 22px 0 0;
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:93vh;background:#fff;border-radius:24px 24px 0 0;
     transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.7,.25,1);display:flex;flex-direction:column;
     box-shadow:0 -8px 40px rgba(23,31,40,.18)}
   .sheet.on{transform:translateY(0)}
-  @media(min-width:720px){.sheet{left:50%;right:auto;width:560px;transform:translate(-50%,102%);border-radius:22px 22px 0 0}
+  @media(min-width:720px){.sheet{left:50%;right:auto;width:580px;transform:translate(-50%,102%)}
     .sheet.on{transform:translate(-50%,0)}}
-  .sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 12px}
+  .sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 10px}
   .sheet-head h2{font-size:17px;font-weight:800}
   .sheet-head .x{width:30px;height:30px;border-radius:10px;background:var(--line2);display:grid;place-items:center;font-size:14px;color:var(--ink2)}
-  .sheet-body{overflow-y:auto;overscroll-behavior:contain;padding:0 20px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .sheet-body{overflow-y:auto;overscroll-behavior:contain;padding:0 20px calc(26px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 
-  .act{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 4px;border-top:1px solid var(--line2)}
+  .act{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 4px;border-top:1px solid var(--line2)}
   .act:first-of-type{border-top:0}
   .act .em{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:var(--line2);flex:0 0 auto}
   .act .tx b{display:block;font-size:15px;font-weight:800}
@@ -179,7 +226,7 @@
   .field label{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:6px}
   .field input,.field select,.field textarea{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);
     background:#FAFBFC;font-size:15px;font-weight:600}
-  .field textarea{height:auto;min-height:70px;padding:12px 14px;line-height:1.5;resize:vertical}
+  .field textarea{height:auto;min-height:66px;padding:12px 14px;line-height:1.5;resize:vertical}
   .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);background:#fff}
   .field .suffix{position:relative}
   .field .suffix input{padding-right:52px}
@@ -192,13 +239,14 @@
   .seg{display:flex;gap:6px;flex-wrap:wrap}
   .seg button{height:38px;padding:0 13px;border-radius:11px;background:var(--line2);font-size:13px;font-weight:800;color:var(--ink2)}
   .seg button.on{background:var(--ink);color:#fff}
+  .seg.mini button{height:32px;padding:0 10px;font-size:12px;border-radius:9px}
   .btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:14px;font-size:15.5px;font-weight:800}
   .btn.primary{background:var(--blue);color:#fff}
   .btn.dark{background:var(--ink);color:#fff}
   .btn.ghost{background:var(--line2);color:var(--ink2)}
   .btn.danger{background:var(--red-bg);color:#C1323E}
   .btn.sm{height:42px;font-size:13.5px;border-radius:12px}
-  .btn:disabled{opacity:.5}
+  .btn:disabled{opacity:.45}
   .btn-row{display:flex;gap:8px;margin-top:6px}
   .btn-row .btn{flex:1}
   .gap{height:8px}
@@ -207,19 +255,28 @@
   .ssec h3{font-size:13.5px;font-weight:800;margin-bottom:4px}
   .ssec .desc{font-size:12px;color:var(--sub);font-weight:600;line-height:1.5;margin-bottom:12px}
   .stline{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2);padding:10px 12px;border-radius:12px;background:var(--line2);margin-bottom:10px}
-  .stline .dot{width:8px;height:8px;border-radius:50%;background:var(--sub2)}
+  .stline .dot{width:8px;height:8px;border-radius:50%;background:var(--sub2);flex:0 0 auto}
   .stline.on .dot{background:var(--green)}
-  .keyrow{display:flex;gap:8px;align-items:center}
   .hintbox{font-size:11.5px;line-height:1.55;color:var(--sub);font-weight:600;background:#FAFBFC;border:1px solid var(--line2);border-radius:12px;padding:11px 12px;margin-top:8px}
   .hintbox b{color:var(--ink2);font-weight:800}
 
+  /* 분량 조절 */
+  .portion{background:var(--fill);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .portion .ph{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+  .portion .ph b{font-size:13px;font-weight:800}
+  .portion .ph span{font-size:12.5px;font-weight:800;color:var(--blue)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:2px 0 4px}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#E3E7EC}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--blue);margin-top:-8px;box-shadow:0 2px 6px rgba(23,31,40,.18)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:#E3E7EC}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(23,31,40,.18)}
+
   /* 사진 분석 결과 */
-  .aimg{width:100%;max-height:200px;object-fit:cover;border-radius:14px;background:var(--line2);display:block}
+  .aimg{width:100%;max-height:190px;object-fit:cover;border-radius:14px;background:var(--line2);display:block}
   .loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0}
   .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--blue-bg);border-top-color:var(--blue);animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .loading p{font-size:13px;font-weight:700;color:var(--ink2)}
-  .loading span{font-size:11.5px;color:var(--sub);font-weight:600}
   .item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
   .item .ih{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .item .ih select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--line2);font-size:12px;font-weight:800;padding:0 6px}
@@ -227,25 +284,32 @@
   .item .ih .rm{width:30px;height:30px;border-radius:8px;background:var(--line2);color:var(--sub);font-size:13px;display:grid;place-items:center;flex:0 0 auto}
   .item .im{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sub)}
   .item .im input{width:100%;height:34px;border-radius:8px;border:1px solid var(--line);background:#FAFBFC;padding:0 8px;font-size:13.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-  .item .im label{flex:1;text-align:center}
+  .item .im label{flex:1;text-align:center;min-width:0}
   .item .im label span{display:block;margin-bottom:3px;font-size:10.5px;color:var(--sub2)}
   .item .inote{margin-top:8px;font-size:11px;color:var(--sub);font-weight:600;line-height:1.45}
-  .total-line{display:flex;align-items:baseline;justify-content:space-between;padding:12px 2px 14px;font-size:13px;font-weight:700;color:var(--ink2)}
+  .total-line{display:flex;align-items:baseline;justify-content:space-between;padding:10px 2px 14px;font-size:13px;font-weight:700;color:var(--ink2)}
   .total-line b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
   .warnbox{background:var(--amber-bg);color:#8A5A00;border-radius:12px;padding:12px;font-size:12.5px;font-weight:700;line-height:1.5;margin-bottom:12px}
 
-  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;
-    background:rgba(25,31,40,.94);color:#fff;font-size:13px;font-weight:700;padding:11px 16px;border-radius:12px;
-    opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center}
-  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;
+    background:rgba(25,31,40,.94);color:#fff;font-size:13px;font-weight:700;padding:12px 16px;border-radius:13px;
+    opacity:0;pointer-events:none;transition:.2s;max-width:90vw;display:flex;align-items:center;gap:12px}
+  .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{flex:0 0 auto;color:#7FB2FF;font-size:13px;font-weight:800}
 
   @media(min-width:900px){
-    main{max-width:940px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-    .datebar,.hero,.chart,.timeline,.connect-note{grid-column:1/-1}
-    .top{padding-left:max(20px,calc(50vw - 470px));padding-right:max(20px,calc(50vw - 470px))}
+    main{max-width:960px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .datebar,.hero,.insight,.trend,.timeline,.connect-note{grid-column:1/-1}
+    .top{padding-left:max(20px,calc(50vw - 480px));padding-right:max(20px,calc(50vw - 480px))}
     .card{padding:24px}
-    .hero-num b{font-size:52px}
-    :root{--fs-num:52px}
+    .hero{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:center}
+    .hero-label{grid-column:1/-1;text-align:left}
+    .hero .gauge{margin:0}
+    .hero .stats{grid-column:2;margin-top:0;padding-top:0;border-top:0;align-self:center}
+    .hero-pills{grid-column:2;justify-content:flex-start;margin-top:10px}
+    .hero-note{grid-column:1/-1}
+    .insight .ins-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+    .insight .ins{border-top:1px solid var(--line2)}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -281,7 +345,9 @@
     <section class="card hero" id="hero" aria-live="polite"></section>
     <section class="card snack" id="snack"></section>
     <section class="card" id="macro"></section>
-    <section class="card" id="chart"></section>
+    <section class="card insight" id="insight"></section>
+    <section class="card trend" id="trend"></section>
+    <section class="card" id="quick"></section>
     <section class="card timeline" id="timeline"></section>
   </main>
 </div>
@@ -301,10 +367,11 @@
 <script>
 "use strict";
 /* =========================================================================
-   식단·군것질 기록 (meal-log) v1.0.0
+   식단·군것질 기록 (meal-log) v2.0.0
    · 기록은 이 기기(localStorage)와 비공개 구글 시트(Apps Script /exec)에 함께 저장됩니다.
    · 시트는 여러 피클이 같이 쓰는 원본이고, 앱은 줄 단위로만 더하고 고칩니다(통째로 덮어쓰지 않음).
    · 사진 분석은 사용자가 이 기기에 넣은 Gemini API 키로만 동작합니다(키는 시트에 올리지 않음).
+   · 사진 썸네일은 이 기기(IndexedDB)에만 저장되고 시트·깃허브로 나가지 않습니다.
    ========================================================================= */
 
 const LS = {
@@ -313,12 +380,14 @@ const LS = {
   url:'meal-log.url.v1',
   pending:'meal-log.pending.v1',
   deleted:'meal-log.deleted.v1',
+  seen:'meal-log.seen.v1',
   gemini:'meal-log.gemini.v1',
   lastPull:'meal-log.lastpull.v1',
-  seen:'meal-log.seen.v1'
+  range:'meal-log.range.v1'
 };
 const CAT_LIST = ['아침','점심','저녁','군것질','음료'];
 const CAT_COLOR = { '아침':'#FFB020','점심':'#3182F6','저녁':'#7C5CFC','군것질':'#FF6B6B','음료':'#00C2A8','기타':'#8B95A1' };
+const CAT_EMOJI = { '아침':'🌅','점심':'🍚','저녁':'🌙','군것질':'🍪','음료':'🥤','기타':'🍽️' };
 const SRC_SHORT = { '피클-꿈동감동':'꿈동감동','피클-모봉':'모봉','피클-희희파워':'희희파워','웹앱-AI':'AI','웹앱-수동':'직접' };
 const SRC_COLOR = { '피클-꿈동감동':'#7C5CFC','피클-모봉':'#3182F6','피클-희희파워':'#FF8A3D','웹앱-AI':'#00B887','웹앱-수동':'#8B95A1' };
 const DEFAULT_GOALS = { kcal:2500, carbs:330, protein:120, fat:70, sugar:50, snack:300 };
@@ -329,18 +398,20 @@ const S = {
   goals: Object.assign({}, DEFAULT_GOALS),
   url: '',
   view: todayStr(),
+  range: '7',
   gem: { key:'', model:'gemini-2.5-flash' },
   status: 'idle',
-  pending: {},       // id -> 'save' | 'delete'
-  deleted: new Set(),// 이 기기에서 지운 id (시트에서 다시 읽혀도 되살리지 않음)
-  seen: new Set(),   // 시트에서 확인한 적 있는 id (다른 곳에서 지운 기록을 이 기기에서도 지우기 위함)
+  pending: {},
+  deleted: new Set(),
+  seen: new Set(),
+  thumbs: {},
   busy: false,
   lastPull: ''
 };
 
 /* ---------------------------------------------------------------- 도구 */
 const $ = s => document.querySelector(s);
-const n = v => { const x = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g,'') ); return isFinite(x) ? x : 0; };
+const n = v => { const x = Number(String(v == null ? '' : v).replace(/[^0-9.\-]/g,'')); return isFinite(x) ? x : 0; };
 const fm = v => Math.round(n(v)).toLocaleString('ko-KR');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function todayStr(d){ const t = d || new Date(); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); }
@@ -355,14 +426,62 @@ function normCat(c){
   if (CAT_LIST.indexOf(s) >= 0) return s;
   if (/아침|조식|모닝/.test(s)) return '아침';
   if (/점심|중식|런치/.test(s)) return '점심';
-  if (/저녁|석식|야식|저녁식사/.test(s)) return '저녁';
+  if (/저녁|석식|야식/.test(s)) return '저녁';
   if (/음료|커피|주스|스무디|탄산|에이드|라떼|술|맥주|소주|와인/.test(s)) return '음료';
   if (/군것질|간식|과자|빵|디저트|아이스|스낵|후식|케이크|초콜릿|사탕/.test(s)) return '군것질';
   return '기타';
 }
 function isSnack(cat){ const c = normCat(cat); return c === '군것질' || c === '음료'; }
 function newId(){ return 'ml_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
-function toast(msg, ms){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), ms||2400); }
+function pn(p){ const v = Math.round(n(p) * 100) / 100; return (v % 1 === 0 ? String(v) : String(v)); }
+let toastTimer = null;
+function toast(msg, ms, actionLabel, actionFn){
+  const t = $('#toast');
+  t.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '');
+  t.classList.add('on');
+  if (actionLabel && actionFn) { const b = $('#toastAct'); if (b) b.onclick = () => { actionFn(); t.classList.remove('on'); }; }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), ms || 2600);
+}
+
+/* ---------------------------------------------------------------- 사진 썸네일 (기기 안에만) */
+const Thumb = (function(){
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+      const req = indexedDB.open('meal-log', 1);
+      req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains('thumbs')) db.createObjectStore('thumbs'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbp;
+  }
+  function run(mode, fn){
+    return open().then(db => new Promise((resolve, reject) => {
+      const t = db.transaction('thumbs', mode);
+      const st = t.objectStore('thumbs');
+      const res = fn(st);
+      t.oncomplete = () => resolve(res);
+      t.onerror = () => reject(t.error);
+    })).catch(()=>null);
+  }
+  return {
+    put: (id, data) => run('readwrite', st => { st.put(data, id); }),
+    del: (id) => run('readwrite', st => { st.delete(id); }),
+    clear: () => run('readwrite', st => { st.clear(); }),
+    all: () => open().then(db => new Promise((resolve, reject) => {
+      const o = {};
+      const t = db.transaction('thumbs', 'readonly');
+      const req = t.objectStore('thumbs').openCursor();
+      req.onsuccess = () => { const c = req.result; if (c){ o[c.key] = c.value; c.continue(); } };
+      t.oncomplete = () => resolve(o);
+      t.onerror = () => reject(t.error);
+    })).catch(()=>({})),
+    count: () => Object.keys(S.thumbs).length
+  };
+})();
 
 /* ---------------------------------------------------------------- 저장 */
 function loadLocal(){
@@ -374,6 +493,7 @@ function loadLocal(){
   try{ const d = JSON.parse(localStorage.getItem(LS.deleted)||'[]'); if (Array.isArray(d)) S.deleted = new Set(d); }catch(e){}
   try{ const s = JSON.parse(localStorage.getItem(LS.seen)||'[]'); if (Array.isArray(s)) S.seen = new Set(s); }catch(e){}
   try{ S.lastPull = localStorage.getItem(LS.lastPull) || ''; }catch(e){}
+  try{ const r = localStorage.getItem(LS.range); if (r === '7' || r === '30') S.range = r; }catch(e){}
 }
 function saveLocal(){
   try{
@@ -383,8 +503,9 @@ function saveLocal(){
     localStorage.setItem(LS.pending, JSON.stringify(S.pending));
     localStorage.setItem(LS.deleted, JSON.stringify([...S.deleted].slice(-3000)));
     localStorage.setItem(LS.seen, JSON.stringify([...S.seen].slice(-6000)));
-    localStorage.setItem(LS.gemini, JSON.stringify(S.gem));
-  }catch(e){ toast('이 기기 저장 공간이 부족합니다. 사진 기록을 내보내 두세요.'); }
+    localStorage.setItem(LS.gemini, JSON.stringify({ key:S.gem.key, model:S.gem.model }));
+    localStorage.setItem(LS.range, S.range);
+  }catch(e){ toast('이 기기 저장 공간이 부족합니다. 설정에서 JSON을 내보내 두세요.', 4000); }
 }
 
 /* ---------------------------------------------------------------- 시트 통신 */
@@ -397,18 +518,18 @@ function apiGet(action, data){
     const qs = 'action=' + encodeURIComponent(action)
       + (data ? ('&d=' + encodeURIComponent(JSON.stringify(data))) : '')
       + '&callback=' + cb + '&t=' + Date.now();
-    const s = document.createElement('script');
+    const sc = document.createElement('script');
     let done = false;
     const timer = setTimeout(()=>{ finish(); reject(new Error('응답이 없습니다. 배포 권한(모든 사용자)을 확인해 주세요.')); }, 22000);
     function finish(){
       if (done) return; done = true; clearTimeout(timer);
       try{ window[cb] = function(){}; }catch(e){}
-      if (s.parentNode) s.parentNode.removeChild(s);
+      if (sc.parentNode) sc.parentNode.removeChild(sc);
     }
     window[cb] = d => { finish(); resolve(d); };
-    s.onerror = () => { finish(); reject(new Error('시트에 연결하지 못했습니다.')); };
-    s.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + qs;
-    document.head.appendChild(s);
+    sc.onerror = () => { finish(); reject(new Error('시트에 연결하지 못했습니다.')); };
+    sc.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + qs;
+    document.head.appendChild(sc);
   });
 }
 function apiPost(action, data){
@@ -418,8 +539,7 @@ function apiPost(action, data){
   return fetch(base, { method:'POST', mode:'cors', redirect:'follow', cache:'no-store',
       headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body })
     .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(t=>{ let d; try{ d = JSON.parse(t); }catch(e){ throw new Error('응답을 읽지 못했습니다.'); }
-      if (d && d.ok === false) throw new Error(d.error || '저장에 실패했습니다.'); return d; });
+    .then(t=>{ let d; try{ d = JSON.parse(t); }catch(e){ throw new Error('응답을 읽지 못했습니다.'); } if (d && d.ok === false) throw new Error(d.error || '저장에 실패했습니다.'); return d; });
 }
 let apiChain = Promise.resolve();
 function api(action, data){
@@ -441,11 +561,9 @@ function setStatus(st){
   else if (st === 'on'){ chip.classList.add('on'); txt.textContent = '시트 연결됨'; }
   else if (st === 'off'){ chip.classList.add('warn'); txt.textContent = '기기에만 저장 중'; }
   else { txt.textContent = '연결 안 됨'; }
-  const note = $('#connectNote');
-  note.hidden = !!S.url;
+  $('#connectNote').hidden = !!S.url;
 }
 
-/** 시트에서 전체 읽기 → 이 기기 기록과 합칩니다(줄 단위). */
 function pull(manual){
   if (!S.url || S.busy) return Promise.resolve(false);
   S.busy = true; setStatus('sync');
@@ -470,22 +588,17 @@ function mergeFromSheet(rows){
   const sheetIds = new Set();
   const out = new Map();
 
-  // 1) 시트에 있는 기록 — 시트가 원본입니다.
   rows.forEach(r=>{
     if (!r || !r.id) return;
-    if (S.deleted.has(r.id)) return;                 // 이 기기에서 지운 기록은 되살리지 않음
+    if (S.deleted.has(r.id)) return;
     sheetIds.add(r.id);
     const local = prev.get(r.id);
-    if (local && S.pending[r.id] === 'save'){        // 아직 못 올린 수정은 이 기기 값을 유지
-      out.set(r.id, local); prev.delete(r.id); return;
-    }
+    if (local && S.pending[r.id] === 'save'){ out.set(r.id, local); prev.delete(r.id); return; }
     out.set(r.id, cleanRecord(r)); prev.delete(r.id);
   });
 
-  // 2) 시트에 없는 이 기기 기록 — 아직 못 올린 것이므로 남기고 올리기를 예약합니다.
-  //    단, 전에 시트에서 본 적 있는 기록이 시트에서 사라졌다면 다른 곳에서 지운 것으로 봅니다.
-  let added = 0, removed = 0;
-  const suspect = (!rows.length && S.records.length > 0);   // 시트가 비어 보이면 삭제로 해석하지 않음
+  let removed = 0;
+  const suspect = (!rows.length && S.records.length > 0);
   prev.forEach((rec, id)=>{
     if (S.deleted.has(id)) return;
     if (!suspect && S.seen.has(id) && !S.pending[id]){ removed++; return; }
@@ -494,16 +607,15 @@ function mergeFromSheet(rows){
   });
 
   if (suspect){
-    // 시트 읽기가 비정상적으로 비어 있다면 이 기기 기록을 그대로 두고 알립니다.
     S.records.forEach(r=>{ if (!out.has(r.id)) out.set(r.id, r); });
-    toast('시트가 비어 있어 이 기기 기록을 지우지 않았어요. 연결 주소를 확인해 주세요.', 4000);
+    toast('시트가 비어 있어 이 기기 기록을 지우지 않았어요. 연결 주소를 확인해 주세요.', 4200);
   }
 
   const before = S.records.length;
   S.records = [...out.values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  added = S.records.length - before + removed;
+  const added = S.records.length - before + removed;
   S.seen = new Set([...sheetIds]);
-  if (added > 0 && !suspect) toast('시트와 맞췄어요 · ' + added + '건 차이 반영');
+  if (added > 0 && !suspect) toast('시트와 맞췄어요 · ' + added + '건 반영');
   saveLocal();
 }
 
@@ -527,7 +639,7 @@ function applySettings(s){
     const raw = s[GOAL_KEYS[k]];
     if (raw === undefined || raw === null || raw === '') return;
     const v = n(raw);
-    if (v > 0 && v !== S.goals[k]) { S.goals[k] = v; changed = true; }
+    if (v > 0 && v !== S.goals[k]){ S.goals[k] = v; changed = true; }
   });
   if (changed) saveLocal();
 }
@@ -540,13 +652,11 @@ function flushPending(){
   jobs.forEach(id=>{
     chain = chain.then(()=>{
       const op = S.pending[id];
-      if (op === 'delete'){
-        return api('deleteRecord', { id:id }).then(()=>{ delete S.pending[id]; });
-      }
+      if (op === 'delete') return api('deleteRecord', { id:id }).then(()=>{ delete S.pending[id]; });
       const rec = S.records.find(r=>r.id === id);
       if (!rec){ delete S.pending[id]; return; }
       return api('saveRecord', { record: rec }).then(()=>{ delete S.pending[id]; });
-    }).catch(()=>{ /* 다음 기회에 다시 */ });
+    }).catch(()=>{});
   });
   return chain.then(()=>{ saveLocal(); });
 }
@@ -560,43 +670,60 @@ function sumOf(list){
     const k = n(r.kcal);
     t.kcal += k; t.carbs += n(r.carbs_g); t.protein += n(r.protein_g); t.fat += n(r.fat_g); t.sugar += n(r.sugar_g);
     const c = normCat(r.category);
+    if (!t.byCat[c]) t.byCat[c] = { kcal:0, cnt:0 };
     t.byCat[c].kcal += k; t.byCat[c].cnt += 1;
     if (isSnack(c)) { t.snackKcal += k; t.snackCnt += 1; } else if (c !== '기타') t.mealCnt += 1;
   });
   return t;
 }
+function rangeDays(endYmd, count){ const out = []; for (let i = count-1; i >= 0; i--) out.push(addDays(endYmd, -i)); return out; }
 
 /* ---------------------------------------------------------------- 렌더 */
 function render(){
   $('#subDate').textContent = relLabel(S.view) + ' · ' + dayLabel(S.view);
   $('#dLabel').textContent = dayLabel(S.view);
-  const isToday = S.view === todayStr();
-  $('#btnToday').hidden = isToday;
-  renderHero(); renderSnack(); renderMacro(); renderChart(); renderTimeline();
+  $('#btnToday').hidden = (S.view === todayStr());
+  renderHero(); renderSnack(); renderMacro(); renderInsight(); renderTrend(); renderQuick(); renderTimeline();
   setStatus(S.url ? (S.status === 'sync' ? 'sync' : (S.status === 'on' ? 'on' : 'off')) : 'idle');
 }
 
+const GAUGE_R = 84, GAUGE_C = 2 * Math.PI * GAUGE_R;
 function renderHero(){
   const t = sumOf(recsOf(S.view));
   const goal = Math.max(1, S.goals.kcal);
-  const pct = Math.min(100, t.kcal / goal * 100);
   const over = t.kcal > goal;
+  const pct = Math.min(1, t.kcal / goal);
   const left = goal - t.kcal;
+  const dash = (pct * GAUGE_C).toFixed(1) + ' ' + (GAUGE_C * (1 - pct)).toFixed(1);
   const isToday = S.view === todayStr();
+  const mealCnt = t.byCat['아침'].cnt + t.byCat['점심'].cnt + t.byCat['저녁'].cnt;
+
   $('#hero').innerHTML =
-    '<div class="hero-label">' + (isToday ? '오늘 섭취' : '이 날 섭취') + '</div>' +
-    '<div class="hero-num"><b>' + fm(t.kcal) + '</b><span class="unit">kcal</span>' +
-      '<span class="goal">1일 권장 ' + fm(goal) + 'kcal</span></div>' +
-    '<div class="bar' + (over ? ' over' : '') + '"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
-    '<div class="hero-foot"><span class="left">' + (over
-        ? '권장량보다 <b>' + fm(t.kcal - goal) + '</b>kcal 더 먹었어요'
-        : '남은 열량 <b>' + fm(Math.max(0, left)) + '</b>kcal') + '</span>' +
-      '<span class="right">권장량의 ' + Math.round(t.kcal / goal * 100) + '%</span></div>' +
+    '<div class="hero-label">' + (isToday ? '오늘 섭취' : relLabel(S.view) + ' 섭취') + '</div>' +
+    '<div class="gauge' + (over ? ' over' : '') + '">' +
+      '<svg viewBox="0 0 200 200" role="img" aria-label="' + fm(t.kcal) + '킬로칼로리 / 권장 ' + fm(goal) + '킬로칼로리">' +
+        '<circle class="g-track" cx="100" cy="100" r="' + GAUGE_R + '"/>' +
+        '<circle class="g-fill" cx="100" cy="100" r="' + GAUGE_R + '" transform="rotate(-90 100 100)" stroke-dasharray="' + dash + '"/>' +
+      '</svg>' +
+      '<div class="g-center"><span class="big num">' + fm(t.kcal) + '</span>' +
+        '<span class="u">kcal</span><span class="cap">권장 ' + fm(goal) + 'kcal의 ' + Math.round(t.kcal / goal * 100) + '%</span></div>' +
+    '</div>' +
+    '<div class="hero-pills">' +
+      (over
+        ? '<span class="pill coral">+' + fm(t.kcal - goal) + 'kcal 초과</span>'
+        : '<span class="pill blue">' + fm(Math.max(0, left)) + 'kcal 남음</span>') +
+      '<span class="pill ' + (t.snackCnt ? 'coral' : 'grey') + '">군것질 ' + fm(t.snackKcal) + 'kcal · ' + t.snackCnt + '회</span>' +
+    '</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><span>식사</span><b>' + mealCnt + '회 · ' + fm(t.kcal - t.snackKcal) + '</b></div>' +
+      '<div class="stat"><span>탄수화물</span><b>' + fm(t.carbs) + 'g</b></div>' +
+      '<div class="stat"><span>단백질</span><b>' + fm(t.protein) + 'g</b></div>' +
+    '</div>' +
     (over
-      ? '<div class="hero-note over">저녁·군것질을 조금 줄이면 내일 균형이 맞아요.</div>'
+      ? '<div class="hero-note over">권장량을 넘었어요. 다음 끼니는 가볍게 가면 균형이 맞아요.</div>'
       : (t.kcal === 0
-        ? '<div class="hero-note ok">사진 한 장으로 오늘 첫 기록을 남겨 보세요.</div>'
-        : '<div class="hero-note ok">오늘 ' + fmtMeals(t) + ' 들어갔어요. ' + fmtMacroShort(t) + '</div>'));
+        ? '<div class="hero-note ok">사진 한 장으로 ' + (isToday ? '오늘' : '이 날') + ' 첫 기록을 남겨 보세요.</div>'
+        : '<div class="hero-note ok">' + fmtMeals(t) + ' · 지방 ' + fm(t.fat) + 'g · 당류 ' + fm(t.sugar) + 'g</div>'));
 }
 function fmtMeals(t){
   const parts = [];
@@ -604,78 +731,175 @@ function fmtMeals(t){
   if (t.snackCnt) parts.push('군것질·음료 ' + t.snackCnt + '회');
   return parts.length ? parts.join(' · ') : '기록 없이';
 }
-function fmtMacroShort(t){
-  return '탄 ' + fm(t.carbs) + 'g · 단 ' + fm(t.protein) + 'g · 지 ' + fm(t.fat) + 'g';
-}
 
 function renderSnack(){
   const t = sumOf(recsOf(S.view));
   const limit = Math.max(1, S.goals.snack);
   const over = t.snackKcal > limit;
   const pct = Math.min(100, t.snackKcal / limit * 100);
+  const share = t.kcal > 0 ? Math.round(t.snackKcal / t.kcal * 100) : 0;
   const el = $('#snack');
   el.className = 'card snack' + (over ? ' warn' : '');
-  const share = t.kcal > 0 ? Math.round(t.snackKcal / t.kcal * 100) : 0;
   el.innerHTML =
     '<div class="card-h"><h2>군것질·음료</h2><span class="hint">권장 ' + fm(limit) + 'kcal 이하</span></div>' +
     '<div class="big"><b>' + fm(t.snackKcal) + '</b><span class="u">kcal</span>' +
       '<span class="tag">' + (over ? '권장 초과' : '권장 이내') + '</span></div>' +
     '<div class="meta">' + t.snackCnt + '회 · 하루 섭취의 ' + share + '%</div>' +
     '<div class="bar' + (over ? ' over' : '') + '" style="margin:14px 0 0"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
-    '<div class="hero-foot" style="margin-top:8px"><span>' + (over
+    '<div class="footline"><span>' + (over
         ? '<b>' + fm(t.snackKcal - limit) + '</b>kcal 넘었어요'
-        : '<b>' + fm(Math.max(0, limit - t.snackKcal)) + '</b>kcal 남았어요') +
-      '</span><span class="right">' + (over ? '내일은 조금만' : '이대로면 좋아요') + '</span></div>';
+        : '<b>' + fm(Math.max(0, limit - t.snackKcal)) + '</b>kcal 남았어요') + '</span>' +
+      '<span class="right">' + (over ? '내일은 조금만' : '이대로면 좋아요') + '</span></div>';
 }
 
 function renderMacro(){
   const t = sumOf(recsOf(S.view));
   const rows = [
-    { k:'carbs',   name:'탄수화물', v:t.carbs,   g:S.goals.carbs,   c:'#3182F6' },
-    { k:'protein', name:'단백질',   v:t.protein, g:S.goals.protein, c:'#00B887' },
-    { k:'fat',     name:'지방',     v:t.fat,     g:S.goals.fat,     c:'#FFB020' },
-    { k:'sugar',   name:'당류',     v:t.sugar,   g:S.goals.sugar,   c:'#FF6B6B' }
+    { name:'탄수화물', v:t.carbs,   g:S.goals.carbs,   c:'#3182F6' },
+    { name:'단백질',   v:t.protein, g:S.goals.protein, c:'#00B887' },
+    { name:'지방',     v:t.fat,     g:S.goals.fat,     c:'#FFB020' },
+    { name:'당류',     v:t.sugar,   g:S.goals.sugar,   c:'#FF6B6B' }
   ];
   $('#macro').innerHTML =
     '<div class="card-h"><h2>영양소 구성</h2><span class="hint">1일 권장 대비</span></div>' +
-    '<div class="mac">' + rows.map(r=>{
+    rows.map(r=>{
       const goal = Math.max(1, r.g);
       const pct = Math.min(100, r.v / goal * 100);
       const over = r.v > r.g;
       return '<div class="mac-row"><span class="n">' + r.name + '</span>' +
-        '<span class="track"><i style="width:' + pct.toFixed(1) + '%;background:' + (over ? 'var(--red)' : r.c) + '"></i></span>' +
+        '<span class="track"><i title="' + r.name + ' ' + Math.round(pct) + '%" style="width:' + pct.toFixed(1) + '%;background:' + (over ? 'var(--red)' : r.c) + '"></i></span>' +
         '<span class="v"><b>' + fm(r.v) + '</b> / ' + fm(r.g) + 'g</span></div>';
-    }).join('') + '</div>';
+    }).join('');
 }
 
-function renderChart(){
-  const days = [];
-  for (let i = 6; i >= 0; i--) days.push(addDays(S.view, -i));
+function renderInsight(){
+  const days = rangeDays(todayStr(), 7);
+  const sums = days.map(d=>sumOf(recsOf(d)));
+  const recorded = sums.filter(x=>x.kcal > 0);
+  const totalK = sums.reduce((a,x)=>a + x.kcal, 0);
+  const totalS = sums.reduce((a,x)=>a + x.snackKcal, 0);
+  const avgK = recorded.length ? Math.round(totalK / recorded.length) : 0;
+  const snackShare = totalK ? Math.round(totalS / totalK * 100) : 0;
+  const avgP = recorded.length ? recorded.reduce((a,x)=>a + x.protein, 0) / recorded.length : 0;
+  const pPct = Math.round(avgP / Math.max(1, S.goals.protein) * 100);
+  const sugarOver = sums.filter(x=>x.sugar > S.goals.sugar).length;
+  const goal = S.goals.kcal;
+
+  const list = [];
+  if (!recorded.length){
+    list.push({ em:'🌱', cls:'', t:'아직 최근 7일 기록이 없어요', p:'사진 한 장이면 3초 만에 기록이 쌓입니다.' });
+  } else {
+    const diff = avgK - goal;
+    list.push({
+      em: Math.abs(diff) <= goal * 0.1 ? '🎯' : (diff > 0 ? '📈' : '📉'),
+      cls: Math.abs(diff) <= goal * 0.1 ? 'pos' : (diff > 0 ? 'warn' : ''),
+      t: '평균 ' + fm(avgK) + 'kcal',
+      p: Math.abs(diff) <= goal * 0.1 ? '권장량에 잘 맞고 있어요.' :
+         (diff > 0 ? '권장보다 하루 ' + fm(diff) + 'kcal 많아요.' : '권장보다 하루 ' + fm(-diff) + 'kcal 적어요.')
+    });
+    list.push({
+      em: snackShare > 15 ? '🍪' : '🥗',
+      cls: snackShare > 15 ? 'warn' : 'pos',
+      t: '군것질 비중 ' + snackShare + '%',
+      p: snackShare > 15 ? '군것질·음료가 하루 섭취의 ' + snackShare + '%예요. 권장은 10% 안쪽입니다.'
+                         : '군것질·음료가 하루 섭취의 ' + snackShare + '%로 잘 잡혀 있어요.'
+    });
+    list.push({
+      em: pPct < 80 ? '🥚' : '💪',
+      cls: pPct < 80 ? 'warn' : 'pos',
+      t: '단백질 ' + pPct + '%',
+      p: pPct < 80 ? '권장의 ' + pPct + '%예요. 하루 ' + fm(Math.max(0, S.goals.protein - avgP)) + 'g쯤 더 채우면 좋아요.'
+                   : '권장의 ' + pPct + '%로 충분해요.'
+    });
+    if (sugarOver > 0) list.push({ em:'🍬', cls:'warn', t:'당류 초과 ' + sugarOver + '일', p:'최근 7일 중 ' + sugarOver + '일은 권장(' + S.goals.sugar + 'g)을 넘었어요.' });
+    else list.push({ em:'✅', cls:'pos', t:'기록 ' + recorded.length + '일', p:'최근 7일 중 ' + recorded.length + '일 기록했어요.' });
+  }
+
+  $('#insight').innerHTML =
+    '<div class="card-h"><h2>최근 7일 인사이트</h2><span class="hint">' + (recorded.length ? '기록한 날 기준' : '') + '</span></div>' +
+    '<div class="ins-list">' + list.slice(0,4).map(x=>
+      '<div class="ins ' + x.cls + '"><span class="em">' + x.em + '</span>' +
+        '<span class="tx"><b>' + esc(x.t) + '</b><p>' + esc(x.p) + '</p></span></div>').join('') + '</div>';
+}
+
+function renderTrend(){
+  const count = S.range === '30' ? 30 : 7;
+  const days = rangeDays(S.view, count);
   const data = days.map(d=>{ const t = sumOf(recsOf(d)); return { d, kcal:t.kcal, snack:t.snackKcal }; });
   const goal = Math.max(1, S.goals.kcal);
-  const max = Math.max(goal * 1.15, ...data.map(x=>x.kcal), 1);
-  const avg = Math.round(data.reduce((a,x)=>a + x.kcal, 0) / 7);
-  const snackShare = avg ? Math.round(data.reduce((a,x)=>a + x.snack, 0) / Math.max(1, data.reduce((a,x)=>a + x.kcal, 0)) * 100) : 0;
-  const goalBottom = 20 + (goal / max) * 86;   // .bday(20px) + 막대 높이 86px 안에서의 위치
-  $('#chart').innerHTML =
-    '<div class="card-h"><h2>최근 7일</h2><span class="hint">하루 평균 ' + fm(avg) + 'kcal</span></div>' +
-    '<div class="chart-wrap"><div class="bars">' +
-      '<div class="goalline" style="bottom:' + goalBottom.toFixed(1) + 'px"><span>권장 ' + fm(goal) + '</span></div>' +
-      data.map(x=>{
-        const mealH = Math.max(0, x.kcal - x.snack) / max * 100;
-        const snH = x.snack / max * 100;
-        const isT = x.d === todayStr();
-        return '<div class="bcol' + (isT ? ' today' : '') + '">' +
-          '<div class="bval' + (x.kcal ? '' : ' zero') + '">' + (x.kcal ? fm(x.kcal) : '–') + '</div>' +
-          '<div class="btrack">' +
-            (snH > 0 ? '<div class="sn" style="height:' + snH.toFixed(1) + '%"></div>' : '') +
-            (mealH > 0 ? '<div class="me" style="height:' + mealH.toFixed(1) + '%"></div>' : '') +
-          '</div>' +
-          '<div class="bday">' + WEEK[parseYmd(x.d).getDay()] + '</div></div>';
-      }).join('') +
-    '</div></div>' +
+  const maxKcal = Math.max(0, ...data.map(x=>x.kcal));
+  const max = Math.max(goal * 1.08, maxKcal * 1.12, 500);
+  const trackH = count === 30 ? 74 : 86;
+  const base = 20;
+  const goalBottom = base + (goal / max) * trackH;
+  const filled = data.filter(x=>x.kcal > 0);
+  const avg = filled.length ? Math.round(filled.reduce((a,x)=>a + x.kcal, 0) / filled.length) : 0;
+  const totalAll = data.reduce((a,x)=>a + x.kcal, 0);
+  const snackShare = totalAll ? Math.round(data.reduce((a,x)=>a + x.snack, 0) / totalAll * 100) : 0;
+
+  const bars = data.map((x, i)=>{
+    const mealH = Math.max(0, x.kcal - x.snack) / max * 100;
+    const snH = x.snack / max * 100;
+    const isT = x.d === todayStr();
+    const isSel = x.d === S.view;
+    const showVal = count === 7 && x.kcal > 0;
+    const showDay = count === 7 ? WEEK[parseYmd(x.d).getDay()] : (parseYmd(x.d).getDate() + (i === count-1 ? '일' : ''));
+    return '<div class="bcol' + (isT ? ' today' : '') + (isSel ? ' sel' : '') + '" data-d="' + x.d + '">' +
+      '<div class="bval' + (showVal ? '' : ' zero') + '">' + (showVal ? fm(x.kcal) : '') + '</div>' +
+      '<div class="btrack">' +
+        (snH > 0 ? '<div class="sn" style="height:' + snH.toFixed(1) + '%"></div>' : '') +
+        (mealH > 0 ? '<div class="me" style="height:' + mealH.toFixed(1) + '%"></div>' : '') +
+      '</div>' +
+      '<div class="bday">' + (count === 7 ? showDay : (i % 5 === 0 || i === count-1 ? parseYmd(x.d).getDate() : '')) + '</div></div>';
+  }).join('');
+
+  $('#trend').innerHTML =
+    '<div class="card-h"><h2>추이</h2><div class="tabs"><button data-r="7" class="' + (S.range === '7' ? 'on' : '') + '">7일</button>' +
+      '<button data-r="30" class="' + (S.range === '30' ? 'on' : '') + '">30일</button></div></div>' +
+    '<div class="card-h" style="margin:-8px 0 12px"><span class="hint">' +
+      (filled.length ? '기록 ' + filled.length + '일 평균 ' + fm(avg) + 'kcal' : '아직 기록 없음') + '</span></div>' +
+    '<div class="bars d' + count + '">' +
+      '<div class="goalline" style="bottom:' + goalBottom.toFixed(1) + 'px"><span>권장 ' + fm(goal) + '</span></div>' + bars +
+    '</div>' +
     '<div class="legend"><span><i style="background:#3182F6"></i>식사</span><span><i style="background:#FF6B6B"></i>군것질·음료</span>' +
-      '<span style="margin-left:auto;color:var(--sub)">군것질 비중 ' + snackShare + '%</span></div>';
+      '<span style="margin-left:auto">군것질 비중 ' + snackShare + '%</span></div>';
+}
+
+function renderQuick(){
+  const recent = [];
+  const seen = new Set();
+  S.records.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).forEach(r=>{
+    const key = String(r.food_name).trim();
+    if (!key || seen.has(key)) return;
+    seen.add(key); recent.push(r);
+    if (recent.length >= 6) return;
+  });
+  const freqMap = new Map();
+  S.records.forEach(r=>{
+    const key = String(r.food_name).trim();
+    if (!key) return;
+    const cur = freqMap.get(key) || { name:key, cnt:0, kcal:0, cat:r.category };
+    cur.cnt++; cur.kcal = n(r.kcal); cur.cat = r.category;
+    freqMap.set(key, cur);
+  });
+  const freq = [...freqMap.values()].filter(x=>x.cnt >= 2).sort((a,b)=>b.cnt - a.cnt).slice(0,5);
+
+  const chip = (r, sub) =>
+    '<button class="qchip" data-id="' + esc(r.id || '') + '" data-name="' + esc(r.food_name) + '" data-kcal="' + n(r.kcal) +
+      '" data-cat="' + esc(r.category) + '" data-carbs="' + n(r.carbs_g) + '" data-protein="' + n(r.protein_g) +
+      '" data-fat="' + n(r.fat_g) + '" data-sugar="' + n(r.sugar_g) + '">' +
+      '<span class="em">' + (CAT_EMOJI[normCat(r.category)] || '🍽️') + '</span>' +
+      '<span>' + esc(r.food_name) + '</span><span class="k">' + fm(r.kcal) + '</span></button>';
+
+  const freqChips = freq.map(f=>
+    '<button class="qchip" data-name="' + esc(f.name) + '" data-kcal="' + n(f.kcal) + '" data-cat="' + esc(f.cat) + '">' +
+      '<span class="em">' + (CAT_EMOJI[normCat(f.cat)] || '🍽️') + '</span><span>' + esc(f.name) + '</span><span class="k">' + fm(f.kcal) + '</span></button>').join('');
+
+  $('#quick').innerHTML =
+    '<div class="card-h"><h2>빠른 기록</h2><span class="hint">1탭으로 ' + (S.view === todayStr() ? '오늘' : relLabel(S.view)) + '에 추가</span></div>' +
+    (freq.length ? '<div class="quick-grp"><div class="gl">자주 먹는 음식</div><div class="qchips">' + freqChips + '</div></div>' : '') +
+    (recent.length ? '<div class="quick-grp"><div class="gl">최근 기록</div><div class="qchips">' + recent.map(r=>chip(r)).join('') + '</div></div>'
+      : '<div class="qempty">기록이 쌓이면 여기서 1탭으로 다시 담을 수 있어요.</div>');
 }
 
 function renderTimeline(){
@@ -698,16 +922,21 @@ function renderTimeline(){
     if (n(r.protein_g)) macros.push('단 ' + fm(r.protein_g));
     if (n(r.fat_g)) macros.push('지 ' + fm(r.fat_g));
     if (n(r.sugar_g)) macros.push('당 ' + fm(r.sugar_g));
-    const noteShort = r.note ? (r.note.length > 26 ? r.note.slice(0,26) + '…' : r.note) : '';
-    return '<button class="rec" data-id="' + esc(r.id) + '">' +
-      '<div class="rec-top"><span class="badge" style="background:' + (CAT_COLOR[c] || '#8B95A1') + '">' + esc(c) + '</span>' +
-        '<span class="rec-name">' + esc(r.food_name) + '</span>' +
-        '<span class="rec-kcal num">' + fm(r.kcal) + '<span class="u">kcal</span></span></div>' +
-      '<div class="rec-sub">' + (r.time ? '<span class="num">' + esc(r.time) + '</span>' : '') +
-        (macros.length ? '<span>' + macros.join(' · ') + 'g</span>' : '') +
-        (noteShort ? '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34vw">' + esc(noteShort) + '</span>' : '') +
-        '<span class="src" style="margin-left:auto;background:' + srcColor + '1A;color:' + srcColor + '">' + esc(srcShort) + '</span>' +
-      '</div></button>';
+    const noteShort = r.note ? (r.note.length > 20 ? r.note.slice(0,20) + '…' : r.note) : '';
+    const thumb = S.thumbs[r.id]
+      ? '<span class="thumb"><img src="' + S.thumbs[r.id] + '" alt="" loading="lazy"></span>'
+      : '<span class="thumb" style="color:' + (CAT_COLOR[c] || '#8B95A1') + '">' + (CAT_EMOJI[c] || '🍽️') + '</span>';
+    return '<button class="rec" data-id="' + esc(r.id) + '">' + thumb +
+      '<span class="rec-main">' +
+        '<span class="rec-top"><span class="badge" style="background:' + (CAT_COLOR[c] || '#8B95A1') + '">' + esc(c) + '</span>' +
+          '<span class="rec-name">' + esc(r.food_name) + '</span>' +
+          '<span class="rec-kcal num">' + fm(r.kcal) + '<span class="u">kcal</span></span></span>' +
+        '<span class="rec-sub">' + (r.time ? '<span class="num">' + esc(r.time) + '</span>' : '') +
+          (macros.length ? '<span>' + macros.join(' · ') + 'g</span>' : '') +
+          (noteShort ? '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(noteShort) + '</span>' : '') +
+          '<span class="src" style="margin-left:auto;background:' + srcColor + '1A;color:' + srcColor + '">' + esc(srcShort) + '</span>' +
+        '</span>' +
+      '</span></button>';
   }).join('');
 
   $('#timeline').innerHTML =
@@ -722,7 +951,6 @@ function openSheet(html){
   const sh = $('#sheet');
   sh.innerHTML = html;
   sh.classList.add('on'); $('#dim').classList.add('on');
-  sh.scrollTop = 0;
   const body = sh.querySelector('.sheet-body'); if (body) body.scrollTop = 0;
 }
 function closeSheet(){
@@ -737,21 +965,78 @@ function confirmBox(title, body, okText, onOk, danger){
   $('#okBtn').onclick = () => { closeSheet(); onOk(); };
 }
 
-/* ---------------------------------------------------------------- 추가 흐름 */
+/* ---------------------------------------------------------------- 기록 추가 */
 function openAdd(){
+  const recent = [];
+  const seen = new Set();
+  S.records.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).forEach(r=>{
+    const k = String(r.food_name).trim();
+    if (!k || seen.has(k)) return;
+    seen.add(k); recent.push(r);
+  });
+  const recentChips = recent.slice(0,4).map(r=>
+    '<button class="qchip" data-name="' + esc(r.food_name) + '" data-kcal="' + n(r.kcal) + '" data-cat="' + esc(r.category) + '"' +
+      ' data-carbs="' + n(r.carbs_g) + '" data-protein="' + n(r.protein_g) + '" data-fat="' + n(r.fat_g) + '" data-sugar="' + n(r.sugar_g) + '">' +
+      '<span class="em">' + (CAT_EMOJI[normCat(r.category)] || '🍽️') + '</span><span>' + esc(r.food_name) + '</span>' +
+      '<span class="k">' + fm(r.kcal) + '</span></button>').join('');
+
   openSheet(
     '<div class="sheet-head"><h2>기록하기</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
     '<div class="sheet-body">' +
-      '<button class="act" id="actCam"><span class="em">📷</span><span class="tx"><b>사진으로 기록</b><span>찍으면 음식·양·열량을 바로 추정해요</span></span></button>' +
+      (recentChips ? '<div class="quick-grp" style="margin-bottom:6px"><div class="gl">최근 기록 · 1탭 추가</div><div class="qchips">' + recentChips + '</div></div>' : '') +
+      '<button class="act" id="actFood"><span class="em">📷</span><span class="tx"><b>음식 사진으로 기록</b><span>찍으면 메뉴를 나눠 열량·탄단지·당류를 추정해요</span></span></button>' +
+      '<button class="act" id="actLabel"><span class="em">🏷️</span><span class="tx"><b>영양성분표 사진으로 기록</b><span>과자·음료 뒷면 표의 숫자를 그대로 읽어요</span></span></button>' +
       '<button class="act" id="actAlbum"><span class="em">🖼️</span><span class="tx"><b>앨범에서 고르기</b><span>이미 찍어 둔 사진으로도 기록할 수 있어요</span></span></button>' +
       '<button class="act" id="actManual"><span class="em">✏️</span><span class="tx"><b>직접 입력</b><span>음식 이름과 열량을 손으로 적어요</span></span></button>' +
-      '<div class="hintbox">사진 분석은 <b>이 기기에 저장한 Gemini API 키</b>로 이뤄집니다. 키가 없으면 직접 입력으로도 똑같이 기록되고, 피클 채팅창에 사진을 보내면 피클이 시트에 넣어 줍니다.</div>' +
+      '<div class="hintbox">사진 분석은 <b>이 기기에 저장한 Gemini API 키</b>로 이뤄지고, 사진은 <b>이 기기 안에만</b> 남습니다(시트·깃허브로 안 감). 키가 없으면 직접 입력으로도 똑같이 기록되고, 피클 채팅창에 사진을 보내면 피클이 시트에 넣어 줍니다.</div>' +
     '</div>');
-  $('#actCam').onclick = () => { closeSheet(); setTimeout(()=>$('#fileCam').click(), 160); };
-  $('#actAlbum').onclick = () => { closeSheet(); setTimeout(()=>$('#filePick').click(), 160); };
+  $('#actFood').onclick = () => { closeSheet(); setTimeout(()=>{ S.pickMode = 'food'; $('#fileCam').click(); }, 160); };
+  $('#actLabel').onclick = () => { closeSheet(); setTimeout(()=>{ S.pickMode = 'label'; $('#fileCam').click(); }, 160); };
+  $('#actAlbum').onclick = () => { closeSheet(); setTimeout(()=>{ S.pickMode = S.gem.labelDefault ? 'label' : 'food'; $('#filePick').click(); }, 160); };
   $('#actManual').onclick = () => openRecordForm(null);
+  $('#sheet').querySelectorAll('.qchip').forEach(el=>{
+    el.onclick = () => { quickAddFromData(el.dataset); closeSheet(); };
+  });
 }
 
+function quickAddFromData(d){
+  const rec = {
+    id: newId(), date: S.view, time: nowTime(), category: d.cat || '군것질',
+    food_name: d.name, kcal: n(d.kcal), carbs_g: n(d.carbs), protein_g: n(d.protein),
+    fat_g: n(d.fat), sugar_g: n(d.sugar), source:'웹앱-수동', note:'빠른 기록', created_at:new Date().toISOString()
+  };
+  upsert(rec);
+  render();
+  toast(d.name + ' ' + fm(rec.kcal) + 'kcal 추가했어요', 3200, '되돌리기', ()=>{ removeRecord(rec.id); render(); });
+}
+
+/* ---------------------------------------------------------------- 분량 조절 */
+const PORTION_CHIPS = [0.5, 0.75, 1, 1.5, 2];
+function portionHtml(id, p){
+  return '<div class="portion">' +
+    '<div class="ph"><b>분량 조절</b><span id="' + id + 'Lbl">' + pn(p) + '인분</span></div>' +
+    '<div class="seg mini" id="' + id + 'Seg">' +
+      PORTION_CHIPS.map(c=>'<button data-p="' + c + '" class="' + (Math.abs(c - p) < 0.001 ? 'on' : '') + '">' + pn(c) + '</button>').join('') +
+    '</div>' +
+    '<input type="range" id="' + id + 'Range" min="0.25" max="3" step="0.25" value="' + p + '" aria-label="분량">' +
+  '</div>';
+}
+function wirePortion(id, initial, onScale){
+  const seg = $('#' + id + 'Seg'), range = $('#' + id + 'Range'), lbl = $('#' + id + 'Lbl');
+  let cur = initial;
+  function set(p, syncRange){
+    cur = Math.max(0.25, Math.min(3, p));
+    lbl.textContent = pn(cur) + '인분';
+    if (syncRange) range.value = cur;
+    [...seg.children].forEach(b=>b.classList.toggle('on', Math.abs(Number(b.dataset.p) - cur) < 0.001));
+    onScale(cur);
+  }
+  seg.addEventListener('click', e=>{ const b = e.target.closest('button[data-p]'); if (b) set(Number(b.dataset.p), true); });
+  range.addEventListener('input', ()=>{ set(Number(range.value), false); });
+  return { get: ()=>cur, set: (p)=>set(p, true) };
+}
+
+/* ---------------------------------------------------------------- 직접 입력/수정 */
 function openRecordForm(rec){
   const isEdit = !!rec;
   const r = rec ? Object.assign({}, rec) : { date:S.view, time:nowTime(), category:'군것질', food_name:'', kcal:'', carbs_g:'', protein_g:'', fat_g:'', sugar_g:'', note:'', source:'웹앱-수동' };
@@ -768,6 +1053,7 @@ function openRecordForm(rec){
         '<div class="field"><label>날짜</label><input id="fDate" type="date" value="' + esc(r.date) + '"></div>' +
       '</div>' +
       '<div class="field"><label>시각</label><input id="fTime" type="time" value="' + esc(r.time || '') + '"></div>' +
+      portionHtml('p1', 1) +
       '<div class="field"><label>영양소 (아는 만큼만)</label>' +
         '<div class="row3">' +
           '<div class="field"><label>탄수화물 g</label><input id="fC" type="number" inputmode="decimal" value="' + (r.carbs_g || '') + '"></div>' +
@@ -790,9 +1076,28 @@ function openRecordForm(rec){
     catSel = b.dataset.c;
     [...$('#segCat').children].forEach(x=>x.classList.toggle('on', x === b));
   });
+
+  const fields = { kcal:$('#fKcal'), carbs:$('#fC'), protein:$('#fP'), fat:$('#fF'), sugar:$('#fS') };
+  let base = { kcal:n(r.kcal), carbs:n(r.carbs_g), protein:n(r.protein_g), fat:n(r.fat_g), sugar:n(r.sugar_g) };
+  let portion = 1;
+  const paint = (p)=>{
+    portion = p;
+    fields.kcal.value = Math.round(base.kcal * p) || '';
+    fields.carbs.value = Math.round(base.carbs * p * 10) / 10 || '';
+    fields.protein.value = Math.round(base.protein * p * 10) / 10 || '';
+    fields.fat.value = Math.round(base.fat * p * 10) / 10 || '';
+    fields.sugar.value = Math.round(base.sugar * p * 10) / 10 || '';
+  };
+  Object.keys(fields).forEach(k=>{
+    fields[k].addEventListener('input', ()=>{ base[k] = n(fields[k].value) / (portion || 1); });
+  });
+  wirePortion('p1', 1, paint);
+
   $('#fSave').onclick = () => {
     const name = $('#fName').value.trim();
-    if (!name) { toast('음식 이름을 적어 주세요.'); $('#fName').focus(); return; }
+    if (!name){ toast('음식 이름을 적어 주세요.'); $('#fName').focus(); return; }
+    let note = $('#fNote').value.trim();
+    if (portion !== 1) note = pn(portion) + '인분 · ' + note;
     const out = {
       id: isEdit ? r.id : newId(),
       date: $('#fDate').value || S.view,
@@ -802,13 +1107,13 @@ function openRecordForm(rec){
       kcal: n($('#fKcal').value),
       carbs_g: n($('#fC').value), protein_g: n($('#fP').value), fat_g: n($('#fF').value), sugar_g: n($('#fS').value),
       source: isEdit ? (r.source || '웹앱-수동') : '웹앱-수동',
-      note: $('#fNote').value.trim(),
+      note: note,
       created_at: isEdit ? (r.created_at || new Date().toISOString()) : new Date().toISOString()
     };
     upsert(out);
-    closeSheet(); toast(isEdit ? '수정했어요.' : '기록했어요.');
-    if (out.date !== S.view) { S.view = out.date; }
-    render();
+    if (out.date !== S.view) S.view = out.date;
+    closeSheet(); render();
+    toast(isEdit ? '수정했어요.' : '기록했어요.');
   };
   if (isEdit) $('#fDel').onclick = () => {
     confirmBox('기록을 지울까요?', '<b>' + esc(r.food_name) + '</b><br>이 기록을 지우면 시트에서도 함께 사라져요.', '지우기', ()=>{
@@ -830,46 +1135,82 @@ function removeRecord(id){
   S.records = S.records.filter(x=>x.id !== id);
   S.deleted.add(id);
   delete S.pending[id];
+  delete S.thumbs[id];
+  Thumb.del(id);
   saveLocal();
   if (S.url) api('deleteRecord', { id:id }).catch(()=>{ S.pending[id] = 'delete'; saveLocal(); });
 }
 
-/* ---------------------------------------------------------------- 사진 분석 */
-function compressImage(file){
+/* ---------------------------------------------------------------- 사진 압축 · 분석 */
+function compressImage(file, maxSide, quality){
+  const MAX = maxSide || 800, Q = quality || 0.78;
   return new Promise((resolve, reject)=>{
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const max = 1024;
       let w = img.naturalWidth, h = img.naturalHeight;
-      const s = Math.min(1, max / Math.max(w, h));
-      w = Math.round(w * s); h = Math.round(h * s);
+      const s = Math.min(1, MAX / Math.max(w, h));
+      w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
       const cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       const cx = cv.getContext('2d');
       cx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(url);
-      const data = cv.toDataURL('image/jpeg', 0.82);
-      resolve({ dataUrl:data, base64:data.split(',')[1], mime:'image/jpeg', w:w, h:h });
+      const dataUrl = cv.toDataURL('image/jpeg', Q);
+      resolve({ dataUrl:dataUrl, base64:dataUrl.split(',')[1], mime:'image/jpeg', w:w, h:h });
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했습니다.')); };
     img.src = url;
   });
 }
+function makeThumb(img){
+  return new Promise(resolve=>{
+    try{
+      const cv = document.createElement('canvas');
+      const size = 160;
+      cv.width = size; cv.height = size;
+      const cx = cv.getContext('2d');
+      const src = new Image();
+      src.onload = () => {
+        const s = Math.max(size / src.naturalWidth, size / src.naturalHeight);
+        const w = src.naturalWidth * s, h = src.naturalHeight * s;
+        cx.drawImage(src, (size - w) / 2, (size - h) / 2, w, h);
+        resolve(cv.toDataURL('image/jpeg', 0.62));
+      };
+      src.onerror = () => resolve('');
+      src.src = img.dataUrl;
+    }catch(e){ resolve(''); }
+  });
+}
 
-const AI_PROMPT = [
+const AI_FOOD_PROMPT = [
   '너는 한국 음식 사진을 보고 영양을 추정하는 전문가다.',
   '사진에 보이는 음식을 각각 구분해 아래 형식의 JSON만 출력한다.',
   '{"items":[{"food_name":"현미밥","category":"점심","portion":"1공기 210g","kcal":310,"carbs_g":68,"protein_g":6,"fat_g":1.5,"sugar_g":0.5,"note":"1공기 기준 추정"}]}',
   '규칙:',
   '1) category는 반드시 아침/점심/저녁/군것질/음료 중 하나다. 밥·국·반찬 같은 식사는 지금 시각에 맞는 끼니, 과자·빵·아이스크림·케이크·떡 등은 군것질, 커피·음료·주스·술은 음료로 한다.',
   '2) kcal와 영양소는 단위 없이 숫자만 쓴다. 모르면 한국 1인분 기준으로 합리적으로 추정한다.',
-  '3) 접시에 여러 음식이 있으면 각각 한 항목으로 나눈다.',
-  '4) 확실하지 않으면 note에 "사진으로 추정"이라고 적는다.',
-  '5) JSON 외의 설명이나 코드블록 표시를 쓰지 않는다.'
+  '3) 접시에 여러 음식이 있으면 각각 한 항목으로 나눈다. 반찬도 빠뜨리지 않는다.',
+  '4) portion에는 눈대중 양(예: "1공기 210g", "1조각", "반 그릇")을 적는다.',
+  '5) 확실하지 않으면 note에 "사진으로 추정"이라고 적는다.',
+  '6) JSON 외의 설명이나 코드블록 표시를 쓰지 않는다.'
 ].join('\n');
 
-function analyzePhoto(f){
+const AI_LABEL_PROMPT = [
+  '너는 한국 식품 포장의 영양성분표를 읽는 전문가다. 사진 속 표에 인쇄된 숫자를 그대로 읽어 아래 형식의 JSON만 출력한다.',
+  '{"items":[{"food_name":"포카칩 어니언맛","category":"군것질","serving":"1봉지 60g","servings_per_pack":1,"kcal":330,"carbs_g":36,"protein_g":4,"fat_g":19,"sugar_g":3,"note":"영양성분표 1회 제공량 기준"}]}',
+  '규칙:',
+  '1) 표의 "1회 제공량"과 "총 내용량"을 먼저 읽는다. 숫자는 반올림하지 말고 인쇄된 값을 그대로 쓴다.',
+  '2) kcal가 없고 kJ만 있으면 kcal = kJ ÷ 4.184 로 계산해 쓰고 note에 "kJ 환산"이라고 적는다.',
+  '3) servings_per_pack: 총 내용량이 1회 제공량의 몇 배인지(한 봉지 다 먹는 양). 모르면 1.',
+  '4) food_name: 제품명이 보이면 제품명, 없으면 "과자"처럼 품목명.',
+  '5) 표가 100g 기준이면 serving에 "100g"이라고 적는다.',
+  '6) 표에 없는 항목은 0으로 두고 note에 무엇이 없었는지 적는다.',
+  '7) JSON 외의 글자를 쓰지 않는다.'
+].join('\n');
+
+function analyzePhoto(f, mode){
+  const isLabel = mode === 'label';
   if (!S.gem.key){
     openSheet('<div class="sheet-head"><h2>사진 분석에는 키가 필요해요</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
       '<div class="sheet-body"><p style="font-size:13.5px;line-height:1.65;color:var(--ink2);font-weight:600;padding:2px 0 16px">' +
@@ -882,18 +1223,17 @@ function analyzePhoto(f){
   }
   const hour = new Date().getHours();
   const mealHint = hour < 10 ? '아침' : (hour < 16 ? '점심' : '저녁');
-  const sheetHtml = (imgSrc) =>
-    '<div class="sheet-head"><h2>사진 분석</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
-    '<div class="sheet-body"><img class="aimg" src="' + imgSrc + '" alt="분석할 사진">' +
-    '<div class="loading" id="aiLoad"><div class="spin"></div><p id="aiMsg">음식을 살펴보는 중…</p><span>보통 3~5초 걸려요</span></div>' +
-    '<div id="aiOut"></div></div>';
+  const head = isLabel ? '영양성분표 읽는 중…' : '음식을 살펴보는 중…';
 
-  compressImage(f).then(img=>{
-    openSheet(sheetHtml(img.dataUrl));
+  compressImage(f, 800, 0.78).then(img=>{
+    openSheet('<div class="sheet-head"><h2>' + (isLabel ? '영양성분표 분석' : '사진 분석') + '</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
+      '<div class="sheet-body"><img class="aimg" src="' + img.dataUrl + '" alt="분석할 사진">' +
+      '<div class="loading"><div class="spin"></div><p>' + head + '</p><span>보통 3~5초 걸려요</span></div></div>');
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(S.gem.model || 'gemini-2.5-flash') + ':generateContent?key=' + encodeURIComponent(S.gem.key);
+    const prompt = (isLabel ? AI_LABEL_PROMPT : AI_FOOD_PROMPT + '\n지금 시각: ' + hour + '시 (식사라면 ' + mealHint + '에 가깝다).');
     const body = {
-      contents: [{ parts: [ { text: AI_PROMPT + '\n지금 시각: ' + hour + '시 (식사라면 ' + mealHint + '에 가깝다).' }, { inline_data: { mime_type: img.mime, data: img.base64 } } ] }],
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 1200 }
+      contents: [{ parts: [ { text: prompt }, { inline_data: { mime_type: img.mime, data: img.base64 } } ] }],
+      generationConfig: { temperature: isLabel ? 0 : 0.2, responseMimeType: 'application/json', maxOutputTokens: 1400 }
     };
     return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
       .then(r=>r.json().then(j=>({ ok:r.ok, status:r.status, j:j })))
@@ -905,27 +1245,27 @@ function analyzePhoto(f){
         }
         const parts = (((res.j.candidates || [])[0] || {}).content || {}).parts || [];
         const text = parts.map(p=>p.text || '').join('').trim();
-        const items = parseAI(text);
-        if (!items.length) throw new Error('사진에서 음식을 알아보지 못했어요. 직접 입력으로 기록해 주세요.');
-        return items;
+        const items = parseAI(text, isLabel);
+        if (!items.length) throw new Error(isLabel ? '영양성분표를 읽지 못했어요. 표가 잘 보이게 다시 찍어 주세요.' : '사진에서 음식을 알아보지 못했어요. 직접 입력으로 기록해 주세요.');
+        return { items:items, img:img };
       });
-  }).then(items=>{
-    renderAIResult(items);
+  }).then(res=>{
+    renderAIResult(res.items, res.img, isLabel);
   }).catch(e=>{
-    const out = $('#aiOut');
+    const out = $('#sheet').querySelector('.sheet-body');
     if (out) out.innerHTML = '<div class="warnbox">' + esc(e.message || '분석하지 못했어요.') + '</div>' +
       '<div class="btn-row"><button class="btn ghost" onclick="closeSheet()">닫기</button>' +
       '<button class="btn primary" id="toManual">직접 입력</button></div>';
     const b = $('#toManual'); if (b) b.onclick = () => { closeSheet(); setTimeout(()=>openRecordForm(null), 200); };
   });
 }
-function parseAI(text){
-  let t = String(text || '').trim();
-  t = t.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+
+function parseAI(text, isLabel){
+  let t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
   let obj = null;
   try{ obj = JSON.parse(t); }catch(e){
     const m = t.match(/\{[\s\S]*\}/);
-    if (m) { try{ obj = JSON.parse(m[0]); }catch(e2){} }
+    if (m){ try{ obj = JSON.parse(m[0]); }catch(e2){} }
   }
   if (!obj) return [];
   let arr = obj.items || obj.foods || (Array.isArray(obj) ? obj : []);
@@ -933,17 +1273,20 @@ function parseAI(text){
   return arr.map(x=>{
     const food = String(x.food_name || x.name || '').trim();
     if (!food) return null;
+    const cat = normCat(x.category);
     return {
       food_name: food.slice(0,60),
-      category: normCat(x.category) === '기타' ? '군것질' : normCat(x.category),
+      category: (isLabel && cat === '기타') ? '군것질' : (cat === '기타' ? '군것질' : cat),
       kcal: n(x.kcal),
       carbs_g: n(x.carbs_g), protein_g: n(x.protein_g), fat_g: n(x.fat_g), sugar_g: n(x.sugar_g),
-      note: String(x.note || '').slice(0,120) + (x.portion ? ' (' + String(x.portion).slice(0,40) + ')' : '')
+      note: String(x.note || '').slice(0,140),
+      serving: String(x.serving || x.portion || '').slice(0,40),
+      servings: n(x.servings_per_pack) || 1
     };
-  }).filter(Boolean).slice(0, 12);
+  }).filter(Boolean).slice(0, 14);
 }
 
-function renderAIResult(items, _unused, _file){
+function renderAIResult(items, img, isLabel){
   const rows = items.map((it, i)=>
     '<div class="item" data-i="' + i + '">' +
       '<div class="ih"><select data-k="category">' + CAT_LIST.map(c=>'<option' + (c === it.category ? ' selected' : '') + '>' + c + '</option>').join('') + '</select>' +
@@ -956,52 +1299,91 @@ function renderAIResult(items, _unused, _file){
         '<label><span>지 g</span><input type="number" inputmode="decimal" data-k="fat_g" value="' + (it.fat_g || '') + '"></label>' +
         '<label><span>당 g</span><input type="number" inputmode="decimal" data-k="sugar_g" value="' + (it.sugar_g || '') + '"></label>' +
       '</div>' +
-      (it.note ? '<div class="inote">' + esc(it.note) + '</div>' : '') +
+      ((it.note || it.serving) ? '<div class="inote">' + esc([it.serving, it.note].filter(Boolean).join(' · ')) + '</div>' : '') +
       '<input type="hidden" data-k="note" value="' + esc(it.note) + '">' +
+      '<input type="hidden" data-k="serving" value="' + esc(it.serving || '') + '">' +
     '</div>').join('');
+  const defaultPortion = isLabel ? Math.max(1, Math.min(3, items[0].servings || 1)) : 1;
 
-  openSheet('<div class="sheet-head"><h2>분석 결과</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
-    '<div class="sheet-body"><p style="font-size:12.5px;font-weight:600;color:var(--sub);padding-bottom:12px;line-height:1.5">' +
-      '추정치예요. 양이나 음식이 다르면 고쳐서 저장하세요. 빼려면 ✕.</p>' +
-      '<div id="aiItems">' + rows + '</div>' +
-      '<div class="total-line"><span>합계</span><b id="aiTotal">0kcal</b></div>' +
-      '<div class="field"><label>메모 (선택)</label><input id="aiMemo" placeholder="예: 회사 근처 식당, 사진으로 추정"></div>' +
-      '<button class="btn primary" id="aiSave">이대로 저장</button></div>');
+  openSheet('<div class="sheet-head"><h2>' + (isLabel ? '영양성분표 결과' : '분석 결과') + '</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
+    '<div class="sheet-body">' +
+    '<img class="aimg" src="' + img.dataUrl + '" alt="분석한 사진">' +
+    '<p style="font-size:12.5px;font-weight:600;color:var(--sub);padding:12px 0 12px;line-height:1.5">' +
+      (isLabel ? '표에 적힌 숫자예요. 한 봉지 전체를 먹으면 분량을 맞춰 주세요.'
+               : '추정치예요. 양이나 음식이 다르면 고쳐서 저장하세요. 빼려면 ✕.') + '</p>' +
+    '<div id="aiItems">' + rows + '</div>' +
+    portionHtml('p2', defaultPortion) +
+    '<div class="total-line"><span>합계</span><b id="aiTotal">0kcal</b></div>' +
+    '<div class="field"><label>메모 (선택)</label><input id="aiMemo" placeholder="예: 회사 근처 식당, 사진으로 추정"></div>' +
+    '<button class="btn primary" id="aiSave">이대로 저장</button></div>');
 
   const box = $('#aiItems');
+  const base = items.map(x=>({ kcal:x.kcal, carbs:x.carbs_g, protein:x.protein_g, fat:x.fat_g, sugar:x.sugar_g }));
+  const read = (el, k) => { const t = el.querySelector('[data-k="' + k + '"]'); return t ? t.value : ''; };
+  const write = (el, k, v) => { const t = el.querySelector('[data-k="' + k + '"]'); if (t) t.value = v; };
+  const itemsEls = () => [...box.querySelectorAll('.item')];
+
   const recalc = () => {
     let k = 0;
-    box.querySelectorAll('.item').forEach(el=>{ k += n(el.querySelector('[data-k="kcal"]').value); });
+    itemsEls().forEach(el=>{ k += n(read(el,'kcal')); });
     $('#aiTotal').textContent = fm(k) + 'kcal';
   };
-  box.addEventListener('input', recalc);
+  let portion = defaultPortion;
+  const paint = (p)=>{
+    portion = p;
+    itemsEls().forEach(el=>{
+      const i = Number(el.dataset.i);
+      const b = base[i] || { kcal:0, carbs:0, protein:0, fat:0, sugar:0 };
+      write(el,'kcal', Math.round(b.kcal * p) || '');
+      write(el,'carbs_g', Math.round(b.carbs * p * 10) / 10 || '');
+      write(el,'protein_g', Math.round(b.protein * p * 10) / 10 || '');
+      write(el,'fat_g', Math.round(b.fat * p * 10) / 10 || '');
+      write(el,'sugar_g', Math.round(b.sugar * p * 10) / 10 || '');
+    });
+    recalc();
+  };
+  box.addEventListener('input', e=>{
+    const el = e.target.closest('.item'); if (!el || !e.target.dataset.k) return;
+    const k = e.target.dataset.k;
+    const map = { kcal:'kcal', carbs_g:'carbs', protein_g:'protein', fat_g:'fat', sugar_g:'sugar' };
+    if (map[k]) base[Number(el.dataset.i)][map[k]] = n(e.target.value) / (portion || 1);
+    if (k === 'kcal') recalc();
+  });
   box.addEventListener('click', e=>{
     const b = e.target.closest('[data-rm]'); if (!b) return;
-    const el = b.closest('.item'); el.remove(); recalc();
+    b.closest('.item').remove(); recalc();
   });
-  recalc();
+  wirePortion('p2', defaultPortion, paint);
+  if (defaultPortion !== 1) paint(defaultPortion); else recalc();
 
   $('#aiSave').onclick = () => {
     const memo = $('#aiMemo').value.trim();
     const now = new Date().toISOString();
     const time = nowTime();
     const out = [];
-    box.querySelectorAll('.item').forEach(el=>{
-      const g = k => el.querySelector('[data-k="' + k + '"]');
-      const name = g('food_name').value.trim();
+    itemsEls().forEach(el=>{
+      const name = read(el,'food_name').trim();
       if (!name) return;
-      const noteParts = [g('note') ? g('note').value.trim() : '', memo].filter(Boolean);
+      const parts = [];
+      if (portion !== 1) parts.push(pn(portion) + '인분');
+      else if (isLabel && items[Number(el.dataset.i)] && items[Number(el.dataset.i)].serving) parts.push(items[Number(el.dataset.i)].serving);
+      if (read(el,'serving')) parts.push(read(el,'serving'));
+      if (read(el,'note')) parts.push(read(el,'note'));
+      if (memo) parts.push(memo);
       out.push({
-        id: newId(), date: S.view, time: time, category: g('category').value, food_name: name,
-        kcal: n(g('kcal').value), carbs_g: n(g('carbs_g').value), protein_g: n(g('protein_g').value),
-        fat_g: n(g('fat_g').value), sugar_g: n(g('sugar_g').value),
-        source: '웹앱-AI', note: noteParts.join(' · ').slice(0,400), created_at: now
+        id: newId(), date: S.view, time: time, category: read(el,'category'), food_name: name,
+        kcal: n(read(el,'kcal')), carbs_g: n(read(el,'carbs_g')), protein_g: n(read(el,'protein_g')),
+        fat_g: n(read(el,'fat_g')), sugar_g: n(read(el,'sugar_g')),
+        source:'웹앱-AI', note: parts.join(' · ').slice(0,400), created_at: now
       });
     });
     if (!out.length){ toast('저장할 항목이 없어요.'); return; }
-    out.forEach(upsert);
-    closeSheet(); toast(out.length + '건을 기록했어요.');
-    render();
+    const thumbId = out[0].id;
+    makeThumb(img).then(t=>{ if (t){ S.thumbs[thumbId] = t; Thumb.put(thumbId, t); } });
+    out.forEach(r=>upsert(r, true));
+    if (S.url) flushPending();
+    closeSheet(); render();
+    toast(out.length + '건을 기록했어요' + (out.length > 1 ? ' · ' + fm(out.reduce((a,r)=>a + r.kcal, 0)) + 'kcal' : ''));
   };
 }
 
@@ -1013,34 +1395,30 @@ function openSettings(){
   openSheet(
     '<div class="sheet-head"><h2>설정</h2><button class="x" onclick="closeSheet()">✕</button></div>' +
     '<div class="sheet-body">' +
-
     '<section class="ssec"><h3>하루 목표</h3><p class="desc">시트 「설정」 탭과 함께 저장돼요.</p>' +
       '<div class="row2">' +
         '<div class="field"><label>열량</label><div class="suffix"><input id="gK" type="number" inputmode="numeric" value="' + S.goals.kcal + '"><span>kcal</span></div></div>' +
         '<div class="field"><label>군것질 한도</label><div class="suffix"><input id="gS" type="number" inputmode="numeric" value="' + S.goals.snack + '"><span>kcal</span></div></div>' +
       '</div>' +
-      '<div class="row3" style="margin-top:2px">' +
+      '<div class="row3">' +
         '<div class="field"><label>탄수화물</label><input id="gC" type="number" inputmode="numeric" value="' + S.goals.carbs + '"></div>' +
         '<div class="field"><label>단백질</label><input id="gP" type="number" inputmode="numeric" value="' + S.goals.protein + '"></div>' +
         '<div class="field"><label>지방</label><input id="gF" type="number" inputmode="numeric" value="' + S.goals.fat + '"></div>' +
       '</div>' +
       '<div class="row3" style="margin-top:10px">' +
         '<div class="field"><label>당류</label><input id="gG" type="number" inputmode="numeric" value="' + S.goals.sugar + '"></div>' +
-        '<div></div><div></div>' +
       '</div>' +
       '<div class="gap"></div><button class="btn dark sm" id="saveGoals">목표 저장</button>' +
     '</section>' +
-
     '<section class="ssec"><h3>시트 연결</h3><p class="desc">비공개 시트의 Apps Script 주소(/exec)를 넣으면 피클들이 기록한 것도 함께 보여요.</p>' +
-      '<div class="stline' + (S.url ? ' on' : '') + '"><i class="dot"></i><span>' + st + '</span><span style="margin-left:auto;color:var(--sub)">마지막 확인 ' + lastTxt + '</span></div>' +
+      '<div class="stline' + (S.url ? ' on' : '') + '"><i class="dot"></i><span>' + st + '</span><span style="margin-left:auto;color:var(--sub)">마지막 ' + lastTxt + '</span></div>' +
       '<div class="field"><input id="sUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(S.url) + '" autocomplete="off" spellcheck="false"></div>' +
       '<div class="btn-row"><button class="btn primary sm" id="doConnect">연결</button>' +
         (S.url ? '<button class="btn ghost sm" id="doDisconnect">해제</button>' : '') + '</div>' +
       (S.url ? '<div class="btn-row"><button class="btn ghost sm" id="copyLink">이 페이지 링크 복사 (#s=)</button></div>' : '') +
       '<div class="hintbox">링크에는 시트 주소가 담겨 있어요. <b>내 포털·내 북마크에만</b> 두고 남에게 보내지 마세요.</div>' +
     '</section>' +
-
-    '<section class="ssec"><h3>사진 분석 (Gemini)</h3><p class="desc">키를 넣으면 앱에서 바로 사진을 분석해 3~5초 만에 기록돼요.</p>' +
+    '<section class="ssec"><h3>사진 분석 (Gemini)</h3><p class="desc">키를 넣으면 음식 사진과 영양성분표를 앱에서 바로 읽어요.</p>' +
       '<div class="field"><label>API 키</label><input id="gemKey" type="password" placeholder="AIza..." value="' + esc(S.gem.key) + '" autocomplete="off" spellcheck="false"></div>' +
       '<div class="field"><label>모델</label><select id="gemModel">' +
         ['gemini-2.5-flash','gemini-2.5-pro','gemini-2.0-flash'].map(m=>'<option' + (m === S.gem.model ? ' selected' : '') + '>' + m + '</option>').join('') +
@@ -1049,22 +1427,22 @@ function openSettings(){
         (S.gem.key ? '<button class="btn ghost sm" id="clearKey">키 삭제</button>' : '') + '</div>' +
       '<div class="hintbox">키는 <b>이 기기에만</b> 저장되고 시트로 올라가지 않아요. 발급: aistudio.google.com/apikey</div>' +
     '</section>' +
-
-    '<section class="ssec"><h3>데이터</h3><p class="desc">' + S.records.length + '건을 이 기기에 보관 중이에요.</p>' +
+    '<section class="ssec"><h3>데이터</h3><p class="desc">기록 ' + S.records.length + '건 · 사진 썸네일 ' + Thumb.count() + '장(이 기기에만)</p>' +
       '<div class="btn-row"><button class="btn ghost sm" id="doExport">JSON 내보내기</button><button class="btn ghost sm" id="doImport">가져오기</button></div>' +
       '<div class="btn-row">' +
         '<button class="btn ghost sm" id="doBackup"' + (S.url ? '' : ' disabled') + '>시트에 백업</button>' +
         '<button class="btn ghost sm" id="doRefresh"' + (S.url ? '' : ' disabled') + '>새로고침</button>' +
       '</div>' +
-      '<div class="hintbox">기록은 이 기기와 시트에 함께 있어요. 폰을 바꾸기 전에는 <b>JSON 내보내기</b>를 한 번 해 두세요.</div>' +
+      '<div class="btn-row"><button class="btn ghost sm" id="doClearThumb">사진 썸네일 지우기</button></div>' +
+      '<div class="hintbox">기록은 이 기기·시트에 함께 있어요. 폰을 바꾸기 전에는 <b>JSON 내보내기</b>를 한 번 해 두세요. 내보낸 파일에는 사진 썸네일도 함께 담깁니다.</div>' +
     '</section>' +
-
     '<section class="ssec"><h3>도움말</h3><p class="desc" style="margin-bottom:6px">' +
       '· 사진은 이 앱에서 분석하거나, 피클 채팅창에 보내면 피클이 같은 시트에 기록합니다.<br>' +
       '· 기록을 누르면 1탭으로 고치거나 지울 수 있어요.<br>' +
+      '· 빠른 기록 칩을 누르면 오늘 날짜로 바로 다시 담깁니다.<br>' +
       '· 앱을 홈 화면에 추가하면 앱처럼 열려요(브라우저 메뉴 → 홈 화면에 추가).<br>' +
       '· 피클이 넣은 기록은 출처 뱃지(모봉·희희파워·꿈동감동)로 구분돼요.</p>' +
-      '<p class="desc" style="margin:0;color:var(--sub2)">meal-log v1.0.0</p>' +
+      '<p class="desc" style="margin:0;color:var(--sub2)">meal-log v2.0.0</p>' +
     '</section>' +
     '</div>');
 
@@ -1081,15 +1459,12 @@ function openSettings(){
     } else toast('목표를 저장했어요.');
     closeSheet();
   };
-
   $('#doConnect').onclick = () => {
     const u = $('#sUrl').value.trim();
     if (!/^https:\/\/script\.google\.com\//.test(u)){ toast('Apps Script 웹 앱 주소(/exec)를 넣어 주세요.'); return; }
     S.url = u; saveLocal();
-    const link = location.origin + location.pathname + '#s=' + b64e(u);
-    try{ history.replaceState(null, '', link); }catch(e){}
-    setStatus('sync'); closeSheet();
-    toast('연결하는 중…');
+    try{ history.replaceState(null, '', location.origin + location.pathname + '#s=' + b64e(u)); }catch(e){}
+    setStatus('sync'); closeSheet(); toast('연결하는 중…');
     pull(true).then(ok=>{ if (ok) toast('시트에 연결했어요.'); });
   };
   if ($('#doDisconnect')) $('#doDisconnect').onclick = () => {
@@ -1112,11 +1487,16 @@ function openSettings(){
   $('#doImport').onclick = () => $('#fileImport').click();
   $('#doBackup').onclick = () => {
     closeSheet();
-    api('backup', { json: JSON.stringify(exportPayload()) })
+    api('backup', { json: JSON.stringify(exportPayload(false)) })
       .then(r=>toast(r && r.ok ? '시트에 백업했어요(' + (r.chunks||1) + '조각).' : '백업하지 못했어요.'))
       .catch(e=>toast(e.message || '백업하지 못했어요.'));
   };
   $('#doRefresh').onclick = () => { closeSheet(); pull(true).then(ok=>{ if(ok) toast('시트에서 새로 불러왔어요.'); }); };
+  $('#doClearThumb').onclick = () => {
+    confirmBox('사진 썸네일을 지울까요?', '이 기기에 저장된 사진 썸네일만 지웁니다. 기록(숫자)은 그대로 남아요.', '지우기', ()=>{
+      S.thumbs = {}; Thumb.clear(); render(); toast('사진 썸네일을 지웠어요.');
+    }, true);
+  };
 }
 
 function copyText(t){
@@ -1130,16 +1510,19 @@ function copyText(t){
   });
 }
 
-function exportPayload(){
-  return { app:'meal-log', version:'1.0.0', exported_at:new Date().toISOString(), goals:S.goals, records:S.records };
+function exportPayload(withThumbs){
+  const payload = { app:'meal-log', version:'2.0.0', exported_at:new Date().toISOString(), goals:S.goals, records:S.records };
+  if (withThumbs !== false && Object.keys(S.thumbs).length) payload.thumbs = S.thumbs;
+  return payload;
 }
 function exportJson(){
-  const blob = new Blob([JSON.stringify(exportPayload(), null, 1)], { type:'application/json' });
+  closeSheet();
+  const blob = new Blob([JSON.stringify(exportPayload(true))], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'meal-log-' + todayStr() + '.json';
   document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
   toast('JSON 파일로 내보냈어요.');
 }
 function importJson(file){
@@ -1157,7 +1540,10 @@ function importJson(file){
         if (!S.records.find(r=>r.id === rec.id)) added++;
         upsert(rec, true);
       });
-      if (data.goals) { S.goals = Object.assign({}, DEFAULT_GOALS, data.goals); saveLocal(); }
+      if (data.thumbs && typeof data.thumbs === 'object'){
+        Object.keys(data.thumbs).forEach(id=>{ S.thumbs[id] = data.thumbs[id]; Thumb.put(id, data.thumbs[id]); });
+      }
+      if (data.goals){ S.goals = Object.assign({}, DEFAULT_GOALS, data.goals); saveLocal(); }
       if (S.url) flushPending();
       render(); toast(added + '건을 가져왔어요.');
     });
@@ -1207,8 +1593,20 @@ function bind(){
     if (rec) openRecordForm(rec);
   });
 
-  $('#fileCam').addEventListener('change', e=>{ const f = e.target.files[0]; e.target.value = ''; if (f) analyzePhoto(f); });
-  $('#filePick').addEventListener('change', e=>{ const f = e.target.files[0]; e.target.value = ''; if (f) analyzePhoto(f); });
+  $('#quick').addEventListener('click', e=>{
+    const b = e.target.closest('.qchip'); if (!b) return;
+    quickAddFromData(b.dataset);
+  });
+
+  $('#trend').addEventListener('click', e=>{
+    const tab = e.target.closest('.tabs button[data-r]');
+    if (tab){ S.range = tab.dataset.r; saveLocal(); renderTrend(); return; }
+    const col = e.target.closest('.bcol[data-d]');
+    if (col){ S.view = col.dataset.d; render(); }
+  });
+
+  $('#fileCam').addEventListener('change', e=>{ const f = e.target.files[0]; const m = S.pickMode || 'food'; e.target.value = ''; if (f) analyzePhoto(f, m); });
+  $('#filePick').addEventListener('change', e=>{ const f = e.target.files[0]; const m = S.pickMode || 'food'; e.target.value = ''; if (f) analyzePhoto(f, m); });
   $('#fileImport').addEventListener('change', e=>{ const f = e.target.files[0]; e.target.value = ''; if (f) importJson(f); });
 
   document.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeSheet(); });
@@ -1221,16 +1619,16 @@ function bind(){
 function init(){
   const hashUrl = readHashUrl();
   loadLocal();
-  if (hashUrl) { S.url = hashUrl; saveLocal(); }
+  if (hashUrl){ S.url = hashUrl; saveLocal(); }
   bind();
   render();
-  if (S.url) {
-    setStatus('sync');
-    pull(false);
-  } else {
-    setStatus('idle');
-  }
-  if ('serviceWorker' in navigator) {
+  Thumb.all().then(map=>{
+    S.thumbs = {};
+    Object.keys(map || {}).forEach(k=>{ if (k !== '__done') S.thumbs[k] = map[k]; });
+    if (Object.keys(S.thumbs).length) renderTimeline();
+  });
+  if (S.url){ setStatus('sync'); pull(false); } else setStatus('idle');
+  if ('serviceWorker' in navigator){
     window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
   }
 }
